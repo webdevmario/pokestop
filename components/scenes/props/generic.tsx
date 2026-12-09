@@ -181,19 +181,16 @@ export const BareTree: PropComponent = ({ p, seed }) => {
     <g>
       <Base p={p} rx={22} />
       {limbs}
-      {/* A couple of surviving leaves, so it isn't purely graphic. */}
-      {rng() > 0.5 && (
-        <EdgeLeaves
-          p={p}
-          rng={rng}
-          cx={50 + lean}
-          cy={38}
-          rx={26}
-          ry={20}
-          count={5}
-          colorIndex={1}
-        />
-      )}
+      {/*
+       * No surviving leaves. They were a nicety — "it isn't purely graphic" —
+       * and they cost far more than they gave: a leaf is a small ellipse in
+       * foliage[1] with the shared ink outline, and on a dark plate that fill
+       * sits so close to the ground that only the outline reads. Every bare
+       * tree in the graveyard wore a handful of little empty rings.
+       *
+       * A decoration that needs the fill to contrast with the ground does not
+       * belong on a prop that only appears in the dark themes.
+       */}
     </g>
   );
 };
