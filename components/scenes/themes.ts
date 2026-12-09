@@ -104,7 +104,7 @@ export const THEMES: Theme[] = [
       foliage: ["#2f6b3a", "#3f8c4a", "#6fba63", "#9ad67f"],
       wood: ["#8a6136", "#d8bb8d"],
       stone: ["#8d8577", "#c0b6a3"],
-      accents: ["#ff8fab", "#ffd166", "#5ec5d6", "#ffffff"],
+      accents: ["#ff8fab", "#ffd166", "#5ec5d6", "#f0845a"],
       haze: "rgba(255, 228, 160, 0.06)",
     },
     catalog: [

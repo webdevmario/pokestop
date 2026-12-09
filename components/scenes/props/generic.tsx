@@ -136,7 +136,15 @@ export const BareTree: PropComponent = ({ p, seed }) => {
   const rng = rngFor(seed);
   const lean = (rng() - 0.5) * 14;
 
-  /** Recursive fork. Three levels is enough to read as a crown. */
+  /**
+   * Recursive fork. Three levels is enough to read as a crown.
+   *
+   * Each limb bows *perpendicular to its own direction*, away from the fork it
+   * came off, rather than taking a random control-point offset. The random
+   * version let sibling branches curve back across each other, and a pair of
+   * thick round-capped strokes that cross twice draws a closed ring — the
+   * plate was dotted with little black O shapes among the trees.
+   */
   const limbs: JSX.Element[] = [];
   const grow = (
     x: number,
@@ -144,14 +152,18 @@ export const BareTree: PropComponent = ({ p, seed }) => {
     angle: number,
     len: number,
     w: number,
-    depth: number
+    depth: number,
+    bowDir: number
   ) => {
     const x2 = x + Math.cos(angle) * len;
     const y2 = y + Math.sin(angle) * len;
+    const bow = len * 0.12 * bowDir;
+    const cx = (x + x2) / 2 + Math.cos(angle + Math.PI / 2) * bow;
+    const cy = (y + y2) / 2 + Math.sin(angle + Math.PI / 2) * bow;
     limbs.push(
       <path
         key={`${depth}-${limbs.length}`}
-        d={`M ${x.toFixed(1)} ${y.toFixed(1)} Q ${((x + x2) / 2 + (rng() - 0.5) * 6).toFixed(1)} ${((y + y2) / 2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+        d={`M ${x.toFixed(1)} ${y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`}
         fill="none"
         stroke={p.wood[0]}
         strokeWidth={w}
@@ -159,14 +171,11 @@ export const BareTree: PropComponent = ({ p, seed }) => {
       />
     );
     if (depth === 0) return;
-    const spread = 0.5 + rng() * 0.45;
-    grow(x2, y2, angle - spread, len * (0.62 + rng() * 0.16), w * 0.62, depth - 1);
-    grow(x2, y2, angle + spread, len * (0.62 + rng() * 0.16), w * 0.62, depth - 1);
-    if (rng() > 0.6) {
-      grow(x2, y2, angle + (rng() - 0.5) * 0.3, len * 0.5, w * 0.5, depth - 1);
-    }
+    const spread = 0.5 + rng() * 0.4;
+    grow(x2, y2, angle - spread, len * (0.62 + rng() * 0.16), w * 0.62, depth - 1, -1);
+    grow(x2, y2, angle + spread, len * (0.62 + rng() * 0.16), w * 0.62, depth - 1, 1);
   };
-  grow(50, 96, -Math.PI / 2 + lean * 0.01, 34, 7.5, 3);
+  grow(50, 96, -Math.PI / 2 + lean * 0.01, 34, 7.5, 3, lean > 0 ? 1 : -1);
 
   return (
     <g>

@@ -62,12 +62,18 @@ export const Umbrella: PropComponent = ({ p, seed }) => {
   const rng = rngFor(seed);
   const panels = 6;
   const cx = 50;
-  const cy = 34;
-  const r = 40;
+  /*
+   * Canopy low and wide, pole short. The first pass put the canopy at the very
+   * top with a pole running most of the height, and at plate scale the whole
+   * prop read as a pale post — the same failure the toadstools had. The shade
+   * is the thing you recognise, so it takes the top half.
+   */
+  const cy = 46;
+  const r = 46;
   return (
     <g>
       <Base p={p} rx={30} />
-      <path d="M48 98 L48 36 L52 36 L52 98 Z" fill={p.wood[1]} {...ink(p, 2)} />
+      <path d="M48 98 L48 48 L52 48 L52 98 Z" fill={p.wood[1]} {...ink(p, 2)} />
       <g {...ink(p, 2.2)}>
         {Array.from({ length: panels }, (_, i) => {
           const a0 = Math.PI + (i / panels) * Math.PI;
@@ -80,12 +86,12 @@ export const Umbrella: PropComponent = ({ p, seed }) => {
             <path
               key={i}
               d={`M ${cx} ${cy - 10} L ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${((x0 + x1) / 2).toFixed(1)} ${(((y0 + y1) / 2) + 5).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)} Z`}
-              fill={i % 2 ? p.accents[0] : p.accents[3]}
+              fill={i % 2 ? p.accents[0] : p.accents[2]}
             />
           );
         })}
       </g>
-      <circle cx={cx} cy={cy - 11} r={2.6} fill={p.wood[0]} {...ink(p, 1.4)} />
+      <circle cx={cx} cy={cy - 11} r={3} fill={p.wood[0]} {...ink(p, 1.4)} />
       <Sheen d={`M ${cx - 18} ${cy + 2} Q ${cx} ${cy - 8} ${cx + 18} ${cy + 2}`} width={2.4} opacity={0.25} />
       {rng() > 0.5 && (
         <ellipse cx={50} cy={96} rx={26} ry={5} fill={p.ink} opacity={0.12} />
