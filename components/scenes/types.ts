@@ -1,25 +1,43 @@
 import type { Pokemon } from "@/lib/pokemon";
 
-/** A prop's footprint is measured at its base, so `y` is always its feet. */
+/**
+ * A placed scene item. `width`/`height` are the final painted size in plate
+ * units — depth scaling is baked in by the composer, so nothing downstream
+ * multiplies by a scale factor.
+ *
+ * `y` is always the item's baseline (its feet), which is what the single
+ * paint-order sort runs on.
+ */
 export interface Placed {
   id: string;
   x: number;
   y: number;
-  /** Unscaled design width/height; the stage applies depth scale. */
   width: number;
   height: number;
-  /** Depth scale derived from `y` against the horizon. */
-  scale: number;
   flipX: boolean;
   /** Paint order. Derived from the baseline (`y`) so feet sort correctly. */
   z: number;
 }
 
+/** Per-instance colour shift, so a hundred ferns aren't one flat green. */
+export interface Tint {
+  /** Degrees of hue rotation. */
+  hue: number;
+  saturate: number;
+  brightness: number;
+}
+
 export interface PlacedProp extends Placed {
   kind: "prop";
   prop: string;
+  role: PropRole;
   /** Foreground props paint over everything and never take clicks. */
   layer: "mid" | "fore";
+  /** Seeds the prop's own generated geometry, so no two are identical. */
+  seed: number;
+  tint: Tint;
+  /** 0 at the horizon, 1 at the bottom edge. */
+  depth: number;
 }
 
 export interface PlacedMon extends Placed {
@@ -30,6 +48,26 @@ export interface PlacedMon extends Placed {
 
 export type SceneItem = PlacedProp | PlacedMon;
 
+/**
+ * What a prop is for, which is what the composer arranges by. A look-and-find
+ * plate is built from a few big anchors down to ground clutter, not from one
+ * undifferentiated pool.
+ */
+export type PropRole = "landmark" | "canopy" | "shrub" | "detail";
+
+export interface CatalogEntry {
+  /** Key into the prop registry. */
+  prop: string;
+  role: PropRole;
+  /** height / width, so a prop keeps its shape at any size. */
+  ratio: number;
+  /**
+   * Props sharing a cluster tag are drawn together into one patch with one
+   * shared hue, which is what makes a bank of ferns or a bed of flowers.
+   */
+  cluster?: string;
+}
+
 export interface ThemePalette {
   /** Sky / upper gradient stops, far to near. */
   sky: [string, string];
@@ -37,33 +75,22 @@ export interface ThemePalette {
   ground: [string, string];
   /** Distant silhouette band just above the horizon. */
   distant: string;
-  /** Primary + secondary foliage/structure colors for props. */
-  propDark: string;
-  propMid: string;
-  propLight: string;
-  /** Outline color shared by every prop, which is what unifies the art style. */
-  ink: string;
-  /** Tint laid over the whole plate to bind the palette together. */
-  haze: string;
-  /**
-   * Accent colours for blooms and small bright details. A theme palette on its
-   * own trends monochrome; these are what give a scene colour variety without
-   * breaking its overall key.
-   */
-  blooms: [string, string, string, string];
   /** Colour the horizon haze fades to, for atmospheric perspective. */
   atmosphere: string;
-}
-
-export interface PropSpec {
-  prop: string;
-  layer: "mid" | "fore";
-  minW: number;
-  maxW: number;
-  /** Height is derived from width by this ratio range, so props keep shape. */
-  minRatio: number;
-  maxRatio: number;
-  weight: number;
+  /** Outline colour shared by every prop, which is what unifies the art. */
+  ink: string;
+  /** The trail surface carved through the plate. */
+  path: string;
+  /** Foliage / canopy mass ramp, dark to light. */
+  foliage: [string, string, string, string];
+  /** Woody ramp (trunks, bark, driftwood), dark to light. */
+  wood: [string, string];
+  /** Stone ramp, dark to light. */
+  stone: [string, string];
+  /** Bright accents: blooms, berries, crystals, embers. */
+  accents: [string, string, string, string];
+  /** Tint laid over the whole plate to bind the palette together. */
+  haze: string;
 }
 
 export interface Theme {
@@ -74,7 +101,13 @@ export interface Theme {
   /** Fraction of scene height where the ground starts. */
   horizon: number;
   palette: ThemePalette;
-  props: PropSpec[];
-  /** Props per 1000x1000 units of ground, before difficulty scaling. */
-  propDensity: number;
+  catalog: CatalogEntry[];
+  /** Multiplier on every generated prop count. */
+  density: number;
+  /**
+   * Degrees of per-instance hue rotation. Forest tolerates a wide spread;
+   * a theme keyed to one colour (lava, crystal) needs a narrow one or the
+   * variation reads as a mistake rather than as natural variety.
+   */
+  hueRange: number;
 }

@@ -2,7 +2,11 @@ import { Eye, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
-import { generateProps, placeMons } from "@/components/scenes/layout";
+import {
+  composeScene,
+  placeMons,
+  type Composition,
+} from "@/components/scenes/composition";
 import SceneStage from "@/components/scenes/scene-stage";
 import SeekHud from "@/components/scenes/seek-hud";
 import TargetStrip from "@/components/scenes/target-strip";
@@ -28,14 +32,14 @@ interface DifficultySpec {
   targets: number;
   /** Total Pokemon on the plate, targets included. */
   population: number;
-  /** Multiplier on the theme's prop density. */
-  propDensity: number;
+  /** Multiplier on the theme's own prop density. */
+  density: number;
 }
 
 const DIFFICULTY_CONFIG: Record<Difficulty, DifficultySpec> = {
-  easy: { targets: 3, population: 170, propDensity: 0.85 },
-  medium: { targets: 5, population: 250, propDensity: 1.0 },
-  hard: { targets: 7, population: 330, propDensity: 1.2 },
+  easy: { targets: 3, population: 170, density: 0.85 },
+  medium: { targets: 5, population: 250, density: 1.0 },
+  hard: { targets: 7, population: 330, density: 1.2 },
 };
 
 const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
@@ -67,6 +71,7 @@ function HideAndSeekScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [theme, setTheme] = useState<Theme>(THEMES[0]);
   const [items, setItems] = useState<SceneItem[]>([]);
+  const [composition, setComposition] = useState<Composition | null>(null);
   const [targets, setTargets] = useState<Pokemon[]>([]);
   const [foundIds, setFoundIds] = useState<Set<number>>(new Set());
   const [misses, setMisses] = useState(0);
@@ -141,16 +146,24 @@ function HideAndSeekScreen() {
       decoys.push(safe[i % safe.length]);
     }
 
-    const props = generateProps(
-      nextTheme,
-      plate.w,
-      plate.h,
+    /*
+     * Compose first, place second. The Pokemon are tucked against whatever
+     * cover the composer produced, so the arrangement has to exist before they
+     * can be positioned — which is the whole reason the plate now hides things
+     * with props instead of by shrinking sprites.
+     */
+    const composed = composeScene({
+      theme: nextTheme,
+      width: plate.w,
+      height: plate.h,
       seed,
-      cfg.propDensity
-    );
+      densityMultiplier: cfg.density,
+    });
+
     const mons = placeMons({
       targets: targetList,
       decoys,
+      composition: composed,
       sceneW: plate.w,
       sceneH: plate.h,
       theme: nextTheme,
@@ -160,9 +173,12 @@ function HideAndSeekScreen() {
 
     // One baseline-sorted pass over props and Pokemon together is what makes
     // occlusion real; sorting them separately is what broke it before.
-    const merged: SceneItem[] = [...props, ...mons].sort((a, b) => a.z - b.z);
+    const merged: SceneItem[] = [...composed.props, ...mons].sort(
+      (a, b) => a.z - b.z
+    );
 
     setTheme(nextTheme);
+    setComposition(composed);
     setItems(merged);
     setTargets(targetList);
     setFoundIds(new Set());
@@ -192,7 +208,7 @@ function HideAndSeekScreen() {
         setMisses((m) => m + 1);
         setMissMark({
           x: mon.x,
-          y: mon.y - (mon.height * mon.scale) / 2,
+          y: mon.y - mon.height / 2,
           n: Date.now(),
         });
       }
@@ -211,6 +227,7 @@ function HideAndSeekScreen() {
     setGameStarted(false);
     setGameWon(false);
     setItems([]);
+    setComposition(null);
     setTargets([]);
     setFoundIds(new Set());
     setMisses(0);
@@ -276,7 +293,7 @@ function HideAndSeekScreen() {
           />
         )}
 
-        {gameStarted && !loading && (
+        {gameStarted && !loading && composition && (
           <>
             <TargetStrip theme={theme} targets={targets} foundIds={foundIds} />
 
@@ -315,7 +332,7 @@ function HideAndSeekScreen() {
                     onMonClick={handleMonClick}
                     onMissClick={handleMissClick}
                     animate={animate}
-                    seed={sceneKey}
+                    composition={composition}
                   />
                   {missMark && (
                     <span

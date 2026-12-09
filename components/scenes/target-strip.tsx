@@ -33,7 +33,7 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
       style={{
         // Tinted from the scene itself, so the banner belongs to the plate
         // below rather than to the page chrome around it.
-        background: `linear-gradient(135deg, ${palette.distant}26, ${palette.propMid}33)`,
+        background: `linear-gradient(135deg, ${palette.distant}26, ${palette.foliage[2]}33)`,
       }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pt-3">
