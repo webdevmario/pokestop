@@ -144,32 +144,37 @@ Priority order. Dates are absolute.
    than they do in the forest. If that needs fixing, add a wide `shrub` to
    those catalogues rather than raising `density`, which just adds clutter.
 
-### What the dog app (Pup Parade) still needs
+### The dog app (Pup Parade) is built
 
-Mario settled the name on 2026-12-08. The engine is ready for it; the open
-question is entirely **data**.
+It lives in its own repo now:
+[webdevmario/pup-parade](https://github.com/webdevmario/pup-parade), built
+2026-12-09 on engine v0.2.0. Read its `CLAUDE.md`, not this section.
 
-- **Photos are easy, facts are not.** [Dog CEO](https://dog.ceo/dog-api/) gives
-  free breed photos by breed/sub-breed with no key, but carries no facts at all
-  — no breed group, no origin, no size, no temperament. Facets are what drive
-  filters, distractor similarity and every quiz question, so photos alone give
-  you matching and nothing else.
-- So a second source is needed, or a hand-built JSON. The practical shape is a
-  `data/breeds.json` of ~100–200 breeds with `{ slug, name, group, origin,
-  size, coat, temperament }`, written once by hand or assembled from a
-  reference list, with Dog CEO supplying `imageUrl` by slug. That is small
-  enough to curate and keeps the app dependency-free, exactly as
-  `data/pokemon.json` does here.
-- **Silhouettes need flat art, not photos.** The silhouette round flattens the
-  image to solid black, which works on PokeAPI's transparent-background artwork
-  and will not work on a photo with a background. Either source transparent
-  breed illustrations for `artUrl`, or drop the silhouette mode for dogs and
-  lean on the quiz's identify-by-photo question instead.
-- **Hide & Seek is deliberately out of scope** for dogs and stays here.
-- Prior art worth a look for assets and tone: `tater-tot-brain-gym` already has
-  a kids' "Dog Pack" with photo dogs and trading cards. Different app, not a
-  dependency.
+The note that used to sit here said the blocker was data, that Dog CEO carried
+no facts and that a `breeds.json` would have to be hand-written. The first part
+was right and the conclusion was wrong: [tmfilho/akcdata](https://github.com/tmfilho/akcdata)
+is an MIT-licensed scrape of the AKC breed pages carrying group, temperament,
+height, weight, life span and the AKC's own energy / trainability / shedding
+bands. Joined to Dog CEO's photos on breed name it yields 146 breeds with both,
+and `scripts/import-breeds.mjs` over there does the join.
 
+Two findings from that build are worth keeping here, because they are about
+this repo's assumptions rather than that one's:
+
+- **The silhouette round does not transfer to photographs, and that is now
+  tested rather than assumed.** The Oxford-IIIT Pet dataset ships human-drawn
+  pixel masks for 25 dog breeds; rendering the best-posed shot out of sixty per
+  breed gives roughly eight that read as a breed and seventeen unreadable
+  blobs. The masks are flawless. The pose is the problem — every Pokemon has
+  one canonical full-body artwork, and a photographed dog does not.
+- **The mode survived that anyway, because it never knew about black.**
+  `buildSilhouetteRound` is pure "pick an answer plus lookalike distractors";
+  the flattening is one line of CSS in `pages/trainer-guess/index.tsx`. Pup
+  Parade reuses the mode untouched and blurs instead. That split is worth
+  preserving the next time a mode looks art-specific.
+
+**Hide & Seek stays here.** It is this app's alone and is not part of the
+engine.
 
 ## Decided against
 
@@ -186,3 +191,5 @@ question is entirely **data**.
   with content packs was faster and a fork faster still, but Mario wanted the
   separation.
 - **Hide & Seek for the dog app** (2026-12-08). Deliberately out of scope.
+- **A silhouette round for the dog app** (2026-12-09). Rejected on evidence,
+  not taste: see "The dog app (Pup Parade) is built" above.
