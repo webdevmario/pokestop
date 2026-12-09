@@ -12,6 +12,21 @@ All 1,351 Pokémon (species plus alternate forms) loaded from a local JSON datas
 - **Word Search** — Procedurally generated puzzles with Pokémon names hidden in a grid
 - **Hide & Seek** — Spot target Pokémon hidden among decoys in a generated scene
 
+## Engine
+
+The four shared games, the pack query layer and the UI primitives live in
+[pack-play](https://github.com/webdevmario/pack-play), so a sibling app can run
+the same games over different data. This repo supplies the Pokémon *pack*
+(`lib/pokemon.ts`) and keeps Hide & Seek, which is specific to it.
+
+The dependency is pinned to a tag and ships TypeScript sources, which
+`transpilePackages` in `next.config.js` compiles. To move to a new engine
+release:
+
+```bash
+npm i github:webdevmario/pack-play#v0.2.0
+```
+
 ## Getting Started
 
 ```bash

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useCallback, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
+import { buildMatchingDeck, type MatchCard } from "@webdevmario/pack-play";
 import {
   Button,
   Card,
@@ -11,17 +12,9 @@ import {
   StatTile,
   WinBanner,
   type DifficultyOption,
-} from "@/components/ui";
-import { useGameTimer } from "@/hooks/use-game-timer";
-import { getSpriteUrl } from "@/lib/pokemon";
-
-interface MatchCard {
-  uid: string;
-  pokemonId: number;
-  name: string;
-  flipped: boolean;
-  matched: boolean;
-}
+} from "@webdevmario/pack-play/ui";
+import { useGameTimer } from "@webdevmario/pack-play/hooks";
+import { toEntities, type Pokemon } from "@/lib/pokemon";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -59,34 +52,8 @@ function MatchingScreen() {
     setLoading(true);
     const res = await fetch(`/api/pokemon?random=${totalPairs}&spritesOnly=1`);
     const data = await res.json();
-    const pokemonList = data.pokemon;
 
-    const pairs: MatchCard[] = [];
-
-    pokemonList.forEach((p: { id: number; name: string }) => {
-      pairs.push({
-        uid: `${p.id}-a`,
-        pokemonId: p.id,
-        name: p.name,
-        flipped: false,
-        matched: false,
-      });
-      pairs.push({
-        uid: `${p.id}-b`,
-        pokemonId: p.id,
-        name: p.name,
-        flipped: false,
-        matched: false,
-      });
-    });
-
-    // Shuffle
-    for (let i = pairs.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
-    }
-
-    setCards(pairs);
+    setCards(buildMatchingDeck(toEntities(data.pokemon as Pokemon[])));
     setFlippedIds([]);
     setMoves(0);
     setMatchCount(0);
@@ -118,12 +85,12 @@ function MatchingScreen() {
       const first = cards.find((c) => c.uid === firstUid)!;
       const second = cards.find((c) => c.uid === secondUid)!;
 
-      if (first.pokemonId === second.pokemonId) {
+      if (first.entityId === second.entityId) {
         // Match!
         setTimeout(() => {
           setCards((prev) =>
             prev.map((c) =>
-              c.pokemonId === first.pokemonId ? { ...c, matched: true } : c
+              c.entityId === first.entityId ? { ...c, matched: true } : c
             )
           );
           setFlippedIds([]);
@@ -251,7 +218,7 @@ function MatchingScreen() {
                   {/* Card front (face up) */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-control border border-border/10 bg-surface-raised [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(0)]">
                     <Image
-                      src={getSpriteUrl(card.pokemonId)}
+                      src={card.imageUrl}
                       alt={card.name}
                       width={56}
                       height={56}

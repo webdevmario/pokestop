@@ -17,9 +17,9 @@ import {
   Skeleton,
   WinBanner,
   type DifficultyOption,
-} from "@/components/ui";
-import { useGameTimer } from "@/hooks/use-game-timer";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
+} from "@webdevmario/pack-play/ui";
+import { useGameTimer } from "@webdevmario/pack-play/hooks";
+import { useReducedMotion } from "@webdevmario/pack-play/hooks";
 import type { Pokemon } from "@/lib/pokemon";
 
 type Difficulty = "easy" | "medium" | "hard";

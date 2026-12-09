@@ -1,7 +1,18 @@
+import {
+  titleCase,
+  type Entity,
+  type FacetDef,
+  type Pack,
+} from "@webdevmario/pack-play";
+
 /**
  * One Pokemon row as served by /api/pokemon, matching the shape written by
  * scripts/import-pokemon.mjs. Sprite URLs are not stored on the row; build them
  * with getSpriteUrl / getOfficialArtUrl below.
+ *
+ * This is the wire format and stays deliberately lean: the engine's `Entity`
+ * fields are all derivable from `id`, so sending them would roughly double a
+ * 500-row response for nothing. Call `toEntity` on the client instead.
  */
 export interface Pokemon {
   id: number;
@@ -17,6 +28,17 @@ export interface Pokemon {
   region: string;
   color: string;
   evolution_chain: { id: number; name: string; order: number }[];
+}
+
+/**
+ * A Pokemon row as the engine sees it. Keeps every raw field, so the pokedex
+ * modal, the detail card and hide & seek can go on reading `height`,
+ * `evolution_chain` and the rest while the game modes see only `Entity`.
+ */
+export interface PokemonEntity extends Pokemon, Entity {
+  id: number;
+  /** Always set by `toEntity`, so the silhouette round needs no assertion. */
+  artUrl: string;
 }
 
 /**
@@ -120,3 +142,89 @@ export const ALL_TYPES = Object.keys(TYPE_COLORS);
 export function formatPokemonId(id: number): string {
   return `#${id.toString().padStart(4, "0")}`;
 }
+
+/**
+ * The facets the engine drives filters, silhouette distractors and quiz
+ * questions from.
+ *
+ * The weights reproduce the hand-rolled `similarityScore` the silhouette round
+ * used before the engine existed: a shared primary type is worth 4, any other
+ * shared type 2, the same generation 1, the same colour 2. Shape data isn't in
+ * the dataset, so these are the attributes that most affect how alike two
+ * Pokemon look at a glance.
+ *
+ * `region` carries no weight: it is a function of `generation`, so scoring both
+ * would double-count the same fact.
+ */
+export const POKEMON_FACETS: FacetDef[] = [
+  {
+    key: "type",
+    label: "Type",
+    kind: "multi",
+    primaryWeight: 4,
+    weight: 2,
+    values: ALL_TYPES.map((value) => ({ value, label: titleCase(value) })),
+    quiz: { prompt: "Which of these is a {value} type?" },
+  },
+  {
+    key: "generation",
+    label: "Generation",
+    kind: "single",
+    weight: 1,
+    // Declared rather than derived: a derived label would read "Gen i".
+    values: GENERATIONS,
+  },
+  { key: "region", label: "Region", kind: "single" },
+  {
+    key: "color",
+    label: "Color",
+    kind: "single",
+    weight: 2,
+    quiz: { prompt: "Which of these is mostly {value}?" },
+  },
+];
+
+/** Adds the engine's fields to a raw row. Pure, so it is safe to map on render. */
+export function toEntity(row: Pokemon): PokemonEntity {
+  return {
+    ...row,
+    imageUrl: getSpriteUrl(row.id),
+    artUrl: getOfficialArtUrl(row.id),
+    facets: {
+      type: row.types,
+      generation: row.generation,
+      region: row.region,
+      color: row.color,
+    },
+  };
+}
+
+export function toEntities(rows: readonly Pokemon[]): PokemonEntity[] {
+  return rows.map(toEntity);
+}
+
+/**
+ * Wraps rows in a pack. Call it with the whole dataset on the server, or with
+ * a fetched page client-side — the modes only ever look at `facets` and the
+ * `hasImage`/`hasArt` predicates, never at how many rows there are.
+ */
+export function createPokemonPack(
+  rows: readonly Pokemon[]
+): Pack<PokemonEntity> {
+  return {
+    id: "pokemon",
+    label: "Pokémon",
+    entities: toEntities(rows),
+    facets: POKEMON_FACETS,
+    formatId: (entity) => formatPokemonId(entity.id),
+    hasImage: (entity) => hasSprite(entity.id),
+    hasArt: (entity) => hasOfficialArt(entity.id),
+  };
+}
+
+/**
+ * A pack with no rows, for the client: the game pages hold their own fetched
+ * pool and pass it to the modes, so all they need from the pack is the facet
+ * definitions and the asset predicates.
+ */
+export const POKEMON_PACK: Pack<PokemonEntity> = createPokemonPack([]);

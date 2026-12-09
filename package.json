@@ -12,6 +12,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@webdevmario/pack-play": "github:webdevmario/pack-play#v0.1.0",
     "lucide-react": "^1.88.0",
     "next": "15.5.29",
     "react": "18.3.1",

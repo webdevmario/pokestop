@@ -1,7 +1,7 @@
 import { Flag } from "lucide-react";
 import { useState } from "react";
 
-import { Button, Card, Modal } from "@/components/ui";
+import { Button, Card, Modal } from "@webdevmario/pack-play/ui";
 interface Props {
   time: string;
   misses: number;

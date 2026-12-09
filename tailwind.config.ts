@@ -1,44 +1,27 @@
+import packPlay from "@webdevmario/pack-play/tailwind-preset";
 import type { Config } from "tailwindcss";
 
 /**
- * Colors are declared as `rgb(var(--token) / <alpha-value>)` so Tailwind's
- * opacity modifiers work (`bg-surface/50`, `border-border/40`). That means the
- * CSS variables in globals.css hold space-separated RGB channels, not hex.
+ * The semantic colour, radius, shadow and type-scale tokens come from the
+ * pack-play preset, which the engine's UI primitives are written against. The
+ * values behind them are CSS variables, declared in the engine's styles.css and
+ * overridable in globals.css — so re-skinning is a variable change, not a
+ * config change.
+ *
+ * Only what is specific to this app lives here.
  */
-function token(name: string) {
-  return `rgb(var(${name}) / <alpha-value>)`;
-}
-
 const config: Config = {
+  presets: [packPlay],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    // Tailwind only emits classes it can see, and the primitives live here.
+    "./node_modules/@webdevmario/pack-play/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
       colors: {
-        // Semantic surfaces
-        bg: token("--color-bg"),
-        surface: token("--color-surface"),
-        "surface-raised": token("--color-surface-raised"),
-        "surface-hover": token("--color-surface-hover"),
-        border: token("--color-border"),
-
-        // Text
-        text: token("--color-text"),
-        "text-muted": token("--color-text-muted"),
-        "text-subtle": token("--color-text-subtle"),
-
-        // Brand / status
-        primary: token("--color-primary"),
-        cta: token("--color-cta"),
-        "cta-strong": token("--color-cta-strong"),
-        accent: token("--color-accent"),
-        success: token("--color-success"),
-        warning: token("--color-warning"),
-        info: token("--color-info"),
-
         // Pokemon types — also consumed from TYPE_COLORS in lib/pokemon.ts for
         // inline styles where the type is only known at runtime.
         type: {
@@ -62,23 +45,6 @@ const config: Config = {
           fairy: "#D685AD",
         },
       },
-      fontFamily: {
-        display: ["var(--font-display)"],
-        mono: ["var(--font-mono)"],
-      },
-      fontSize: {
-        // Repeated one-off sizes from the pages, named.
-        micro: ["0.625rem", { lineHeight: "0.875rem" }], // was text-[10px]
-        label: ["0.6875rem", { lineHeight: "1rem" }], // was text-[11px]/text-xs labels
-      },
-      borderRadius: {
-        card: "1rem", // was rounded-2xl on every surface
-        control: "0.75rem", // was rounded-xl on every button/input
-      },
-      boxShadow: {
-        card: "0 8px 30px rgb(0 0 0 / 0.3)",
-        raised: "0 4px 10px rgb(0 0 0 / 0.35)",
-      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
@@ -97,15 +63,11 @@ const config: Config = {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
         },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
-        },
       },
       animation: {
         float: "float 3s ease-in-out infinite",
         "fade-in-up": "fadeInUp 0.5s ease-out forwards",
         "spin-slow": "spin-slow 8s linear infinite",
-        shimmer: "shimmer 1.6s infinite",
       },
     },
   },
