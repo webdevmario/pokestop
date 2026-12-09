@@ -8,12 +8,27 @@ import {
 } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
-import { Button, Card, PageHeader, Skeleton, WinBanner } from "@/components/ui";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import {
+  buildWordSearch,
+  isStraightLine,
+  matchSelection,
+  wordSearchCandidates,
+  type PlacedWord,
+} from "@webdevmario/pack-play";
+import { Button, Card, PageHeader, Skeleton, WinBanner } from "@webdevmario/pack-play/ui";
+import { useReducedMotion } from "@webdevmario/pack-play/hooks";
+
+import { toEntities, type Pokemon } from "@/lib/pokemon";
 
 const GRID_SIZE = 14;
 const WORD_COUNT = 8;
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/**
+ * Rows to sample per puzzle. More than WORD_COUNT on purpose: the candidate
+ * filter rejects form names and anything that isn't letters-only, and a word
+ * that won't fit the grid is dropped too.
+ */
+const SAMPLE_SIZE = 20;
 
 /**
  * Soft hues for the found-word overlays, assigned by word index so a word keeps
@@ -43,32 +58,6 @@ function buzz(pattern: number | number[]) {
   } catch {
     // Blocked by permissions policy (e.g. a cross-origin frame). Non-essential.
   }
-}
-
-type Direction = [number, number];
-const DIRECTIONS: Direction[] = [
-  [0, 1],   // right
-  [0, -1],  // left
-  [1, 0],   // down
-  [-1, 0],  // up
-  [1, 1],   // down-right
-  [-1, -1], // up-left
-  [1, -1],  // down-left
-  [-1, 1],  // up-right
-];
-
-interface PlacedWord {
-  word: string;
-  startRow: number;
-  startCol: number;
-  direction: Direction;
-  found: boolean;
-}
-
-interface CellData {
-  letter: string;
-  row: number;
-  col: number;
 }
 
 function WordsearchScreen() {
@@ -128,144 +117,18 @@ function WordsearchScreen() {
     setFoundCells(new Set());
     setGameComplete(false);
 
-    // Fetch random pokemon names
-    const res = await fetch(`/api/pokemon?random=20`);
+    const res = await fetch(`/api/pokemon?random=${SAMPLE_SIZE}`);
     const data = await res.json();
 
-    // Pick names that fit well (3-10 letters, no hyphens)
-    const candidateNames: string[] = data.pokemon
-      .map((p: any) => p.name.toUpperCase())
-      .filter(
-        (name: string) =>
-          name.length >= 3 &&
-          name.length <= 10 &&
-          !name.includes("-") &&
-          !name.includes(" ") &&
-          !name.includes(".")
-      );
-
-    // Build empty grid
-    const newGrid: string[][] = Array.from({ length: GRID_SIZE }, () =>
-      Array.from({ length: GRID_SIZE }, () => "")
+    const puzzle = buildWordSearch(
+      wordSearchCandidates(toEntities(data.pokemon as Pokemon[])),
+      { gridSize: GRID_SIZE, wordCount: WORD_COUNT }
     );
 
-    const placed: PlacedWord[] = [];
-
-    // Try to place each word
-    for (const word of candidateNames) {
-      if (placed.length >= WORD_COUNT) break;
-
-      let didPlace = false;
-
-      // Try many random positions/directions
-      for (let attempt = 0; attempt < 100; attempt++) {
-        const dir =
-          DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
-        const startRow = Math.floor(Math.random() * GRID_SIZE);
-        const startCol = Math.floor(Math.random() * GRID_SIZE);
-
-        if (canPlace(newGrid, word, startRow, startCol, dir)) {
-          placeWord(newGrid, word, startRow, startCol, dir);
-          placed.push({
-            word,
-            startRow,
-            startCol,
-            direction: dir,
-            found: false,
-          });
-          didPlace = true;
-          break;
-        }
-      }
-    }
-
-    // Fill empty cells with random letters
-    for (let r = 0; r < GRID_SIZE; r++) {
-      for (let c = 0; c < GRID_SIZE; c++) {
-        if (!newGrid[r][c]) {
-          newGrid[r][c] = LETTERS[Math.floor(Math.random() * 26)];
-        }
-      }
-    }
-
-    setGrid(newGrid);
-    setPlacedWords(placed);
+    setGrid(puzzle.grid);
+    setPlacedWords(puzzle.words);
     setLoading(false);
   }, []);
-
-  function canPlace(
-    grid: string[][],
-    word: string,
-    row: number,
-    col: number,
-    dir: Direction
-  ): boolean {
-    for (let i = 0; i < word.length; i++) {
-      const r = row + dir[0] * i;
-      const c = col + dir[1] * i;
-      if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return false;
-      if (grid[r][c] && grid[r][c] !== word[i]) return false;
-    }
-    return true;
-  }
-
-  function placeWord(
-    grid: string[][],
-    word: string,
-    row: number,
-    col: number,
-    dir: Direction
-  ) {
-    for (let i = 0; i < word.length; i++) {
-      grid[row + dir[0] * i][col + dir[1] * i] = word[i];
-    }
-  }
-
-  // Get all cells for a placed word
-  function getWordCells(pw: PlacedWord): string[] {
-    const cells: string[] = [];
-    for (let i = 0; i < pw.word.length; i++) {
-      cells.push(
-        `${pw.startRow + pw.direction[0] * i}-${pw.startCol + pw.direction[1] * i}`
-      );
-    }
-    return cells;
-  }
-
-  // Check if current selection matches any word
-  function checkSelection(cells: string[]) {
-    for (const pw of placedWords) {
-      if (pw.found) continue;
-      const wordCells = getWordCells(pw);
-
-      // Check forward and reverse
-      const fwd = wordCells.join(",");
-      const rev = [...wordCells].reverse().join(",");
-      const sel = cells.join(",");
-
-      if (sel === fwd || sel === rev) {
-        return pw;
-      }
-    }
-    return null;
-  }
-
-  // Selection must be in a straight line
-  function isValidSelection(cells: string[]): boolean {
-    if (cells.length < 2) return true;
-
-    const [r0, c0] = cells[0].split("-").map(Number);
-    const [r1, c1] = cells[1].split("-").map(Number);
-    const dr = Math.sign(r1 - r0);
-    const dc = Math.sign(c1 - c0);
-
-    for (let i = 1; i < cells.length; i++) {
-      const [r, c] = cells[i].split("-").map(Number);
-      const [pr, pc] = cells[i - 1].split("-").map(Number);
-      if (r - pr !== dr || c - pc !== dc) return false;
-    }
-    return true;
-  }
 
   const handleCellMouseDown = (row: number, col: number) => {
     const key = `${row}-${col}`;
@@ -279,7 +142,7 @@ function WordsearchScreen() {
     if (selectedCells.includes(key)) return;
 
     const newSelection = [...selectedCells, key];
-    if (isValidSelection(newSelection)) {
+    if (isStraightLine(newSelection)) {
       setSelectedCells(newSelection);
     }
   };
@@ -289,7 +152,7 @@ function WordsearchScreen() {
     setIsSelecting(false);
 
     // Check if selection matches a word
-    const matched = checkSelection(selectedCells);
+    const matched = matchSelection(placedWords, selectedCells);
     if (matched) {
       matched.found = true;
       const newFound = new Set(foundCells);

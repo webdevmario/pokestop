@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import Card from "@/components/ui/card";
+import { Card } from "@webdevmario/pack-play/ui";
 import PageMeta from "@/components/layout/page-meta";
 import pokemonFile from "@/data/pokemon.json";
 import { GAME_ROUTES } from "@/lib/games";

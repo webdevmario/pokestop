@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
 import PokemonCard from "@/components/pokemon/pokemon-card";
+import { facetOptions } from "@webdevmario/pack-play";
 import {
   Button,
   Card,
@@ -12,10 +13,9 @@ import {
   Skeleton,
   StatTile,
   fieldClasses,
-} from "@/components/ui";
+} from "@webdevmario/pack-play/ui";
 import {
-  ALL_TYPES,
-  GENERATIONS,
+  POKEMON_PACK,
   TYPE_COLORS,
   formatPokemonId,
   getSpriteUrl,
@@ -27,6 +27,13 @@ import {
 } from "@/services/unit-conversion.service";
 
 const PAGE_SIZE = 48;
+
+/*
+ * The filter options come from the pack's facet definitions, so adding a filter
+ * is a change to POKEMON_FACETS rather than to this page and the API route.
+ */
+const TYPE_OPTIONS = facetOptions(POKEMON_PACK, "type");
+const GENERATION_OPTIONS = facetOptions(POKEMON_PACK, "generation");
 
 function PokedexScreen() {
   const [pokemon, setPokemon] = useState<Pokemon[]>([]);
@@ -90,9 +97,9 @@ function PokedexScreen() {
             }}
           >
             <option value="">All Types</option>
-            {ALL_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t.charAt(0).toUpperCase() + t.slice(1)}
+            {TYPE_OPTIONS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
               </option>
             ))}
           </select>
@@ -106,7 +113,7 @@ function PokedexScreen() {
             }}
           >
             <option value="">All Generations</option>
-            {GENERATIONS.map((g) => (
+            {GENERATION_OPTIONS.map((g) => (
               <option key={g.value} value={g.value}>
                 {g.label}
               </option>

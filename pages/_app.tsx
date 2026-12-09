@@ -1,3 +1,6 @@
+// Before globals.css on purpose: the engine ships the design tokens its
+// primitives are written against, and this app overrides some of them.
+import "@webdevmario/pack-play/styles.css";
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 

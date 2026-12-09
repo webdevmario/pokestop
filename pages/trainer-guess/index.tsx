@@ -4,6 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
 import {
+  buildSilhouetteRound,
+  type Round,
+  type Similarity,
+} from "@webdevmario/pack-play";
+import {
   Button,
   Card,
   DifficultyPills,
@@ -11,8 +16,13 @@ import {
   Skeleton,
   StatTile,
   type DifficultyOption,
-} from "@/components/ui";
-import { getOfficialArtUrl, type Pokemon } from "@/lib/pokemon";
+} from "@webdevmario/pack-play/ui";
+import {
+  POKEMON_PACK,
+  toEntities,
+  type Pokemon,
+  type PokemonEntity,
+} from "@/lib/pokemon";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -21,10 +31,11 @@ interface DifficultySpec {
   pool: number;
   /**
    * How close the distractors must be to the answer. `any` takes whatever is
-   * in the pool; `related` prefers a shared type or generation; `similar`
-   * takes the three most similar rows available.
+   * in the pool; `related` prefers a shared weighted facet; `similar` takes
+   * the three most similar rows available. Scored from the pack's facet
+   * weights — see POKEMON_FACETS.
    */
-  similarity: "any" | "related" | "similar";
+  similarity: Similarity;
 }
 
 const DIFFICULTY_CONFIG: Record<Difficulty, DifficultySpec> = {
@@ -37,70 +48,9 @@ const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
   Object.keys(DIFFICULTY_CONFIG) as Difficulty[]
 ).map((value) => ({ value, label: value }));
 
-const CHOICE_COUNT = 4;
-
-interface Round {
-  answer: Pokemon;
-  choices: Pokemon[];
-}
-
-/**
- * How plausible `candidate` is as a wrong answer for `answer`. Higher is a
- * harder distractor. Shape data isn't in the dataset, so this leans on the
- * attributes that most affect how alike two Pokemon look at a glance.
- */
-function similarityScore(answer: Pokemon, candidate: Pokemon): number {
-  let score = 0;
-  if (candidate.types[0] && candidate.types[0] === answer.types[0]) score += 4;
-  else if (candidate.types.some((t) => answer.types.includes(t))) score += 2;
-  if (candidate.generation === answer.generation) score += 1;
-  if (candidate.color === answer.color) score += 2;
-  return score;
-}
-
-function shuffle<T>(items: T[]): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function buildRound(pool: Pokemon[], spec: DifficultySpec): Round | null {
-  if (pool.length < CHOICE_COUNT) return null;
-
-  const answer = pool[Math.floor(Math.random() * pool.length)];
-  const others = pool.filter((p) => p.id !== answer.id);
-
-  let distractors: Pokemon[];
-
-  if (spec.similarity === "any") {
-    distractors = shuffle(others).slice(0, CHOICE_COUNT - 1);
-  } else {
-    const ranked = others
-      .map((p) => ({ p, score: similarityScore(answer, p) }))
-      .sort((a, b) => b.score - a.score);
-
-    if (spec.similarity === "similar") {
-      distractors = ranked.slice(0, CHOICE_COUNT - 1).map((r) => r.p);
-    } else {
-      // Prefer anything that shares a type or generation, but keep it varied
-      // by sampling from the related band rather than taking the strict top.
-      const related = ranked.filter((r) => r.score > 0);
-      const band = related.length >= CHOICE_COUNT - 1 ? related : ranked;
-      distractors = shuffle(band.slice(0, Math.max(CHOICE_COUNT - 1, 12)))
-        .slice(0, CHOICE_COUNT - 1)
-        .map((r) => r.p);
-    }
-  }
-
-  return { answer, choices: shuffle([answer, ...distractors]) };
-}
-
 function TrainerGuessScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [round, setRound] = useState<Round | null>(null);
+  const [round, setRound] = useState<Round<PokemonEntity> | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [guessedCorrectly, setGuessedCorrectly] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
@@ -125,7 +75,8 @@ function TrainerGuessScreen() {
       `/api/pokemon?random=${spec.pool}&artOnly=1&spritesOnly=1`
     );
     const data = await res.json();
-    setRound(buildRound((data.pokemon ?? []) as Pokemon[], spec));
+    const pool = toEntities((data.pokemon ?? []) as Pokemon[]);
+    setRound(buildSilhouetteRound(POKEMON_PACK, pool, spec));
     setLoading(false);
   }, [spec]);
 
@@ -133,7 +84,7 @@ function TrainerGuessScreen() {
     loadRound();
   }, [loadRound]);
 
-  const handleGuess = (pokemon: Pokemon) => {
+  const handleGuess = (pokemon: PokemonEntity) => {
     if (revealed || !round) return;
 
     const correct = pokemon.id === round.answer.id;
@@ -231,7 +182,7 @@ function TrainerGuessScreen() {
                   }}
                 />
                 <Image
-                  src={getOfficialArtUrl(round.answer.id)}
+                  src={round.answer.artUrl}
                   alt={revealed ? round.answer.name : "Mystery Pokémon"}
                   width={200}
                   height={200}
