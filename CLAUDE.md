@@ -55,10 +55,16 @@ Priority order. Dates are absolute.
 
 1. **Nothing is blocked.** The engine split landed 2026-12-08; all five games
    and the Pokédex behave as before.
-2. **The quiz mode has no page here** (2026-12-08). `buildQuizQuestion` exists
-   and is tested in pack-play, but this app has no quiz route — the mode was
-   scoped for the dog app. Adding `/quiz` here would be a handful of lines and
-   would prove the mode in a real UI before Pup Parade needs it.
+2. **The quiz mode has no page here** (2026-12-08). `buildQuizQuestion` exists,
+   is tested, and was swept over this repo's real 1,351 rows (2,000 rounds, all
+   invariants held) — but this app has no quiz route, since the mode was scoped
+   for the dog app. Adding `/quiz` here would be a handful of lines and would
+   prove the mode in a real UI before Pup Parade needs it.
+
+   That sweep is what produced engine v0.2.0: an identify question must never
+   offer a *variant* of its answer ("pikachu" against "pikachu-pop-star"),
+   because the player is matching a name to pictures. It was 1 in 110 questions
+   and no fixture-based test could have shown it.
 3. **The matching grid overflows below ~400px** (2026-12-08, pre-existing).
    `grid-cols-5` with `h-20 w-20` cards and `gap-2` needs 432px plus page
    padding, so the hard (6-column) board is worse. Not introduced by the engine

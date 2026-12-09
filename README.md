@@ -21,10 +21,10 @@ the same games over different data. This repo supplies the Pokémon *pack*
 
 The dependency is pinned to a tag and ships TypeScript sources, which
 `transpilePackages` in `next.config.js` compiles. To move to a new engine
-release:
+release, install its tag:
 
 ```bash
-npm i github:webdevmario/pack-play#v0.2.0
+npm i github:webdevmario/pack-play#vX.Y.Z
 ```
 
 ## Getting Started
