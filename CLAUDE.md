@@ -41,6 +41,66 @@ response. Client pages call `toEntities` on what they fetch.
 local iteration, `npm link` the checkout at
 `~/Documents/development/projects/pack-play` rather than tagging per change.
 
+## Hide & Seek scenes
+
+Hide & Seek is this app's alone and is not part of the engine. It lives in
+`pages/hideandseek/` and `components/scenes/`.
+
+A plate is built in two passes, and the order matters:
+
+1. `composition.ts` → `composeScene()` arranges the props: a few landmarks,
+   then canopy, then single-species patches, then shrub cover, then ground
+   clutter, then a cropped foreground frame. A winding path and two or three
+   glades carve the negative space, and nothing but ground detail is allowed
+   inside them.
+2. `composeScene`'s output is handed to `placeMons()`, which lays Pokemon on a
+   jittered grid and then snaps two in three to just behind the nearest cover.
+
+**The hiding comes from the props, not from shrinking the sprites.** That is
+why the composition has to exist before the Pokemon are placed, and why the
+depth ramp is near-linear (`0.62 + 0.38 * depth`) instead of the squared
+0.45–1.15 ramp it replaced, which shrank anything near the horizon to a speck.
+
+| File | What it is |
+|---|---|
+| `composition.ts` | The arrangement. Knows nothing about how a prop is drawn. |
+| `themes.ts` | Five themes. Each is a palette (four colour ramps) plus a catalogue of prop names with a `role` and an optional `cluster`. |
+| `props/shared.tsx` | Drawing helpers. `lobed()` is the important one. |
+| `props/generic.tsx` | Palette-driven shapes every theme draws from. |
+| `props/{beach,cave,graveyard,volcano}.tsx` | Shapes that only read in one place. Forest needs none. |
+| `props/index.tsx` | Name → component, and the per-instance tint filter. |
+| `backdrop.tsx` | Sky, ridges, ground, and the trail and glades the composer carved. |
+
+### Scene gotchas
+
+- **Props and Pokemon are painted in one baseline-sorted pass.** Sorting them
+  separately is what broke occlusion before. Foreground props get a `z` bias of
+  100,000 so they sit in front and do the hiding, and they never take clicks.
+- **Prop hit-testing lives on the `<svg>`, not the wrapper `<div>`,** with
+  `pointerEvents: "visiblePainted"`. A div captures clicks across its whole box
+  including transparent corners, which turns a tree's bounding box into an
+  invisible wall over the Pokemon beside it.
+- **Props use stacked semi-transparent paths, never SVG gradients or `<defs>`
+  patterns.** Those need ids, and a plate renders 400-odd props, so the ids
+  would collide. The backdrop may use ids: exactly one renders per scene.
+- **Prop geometry is generated from the instance seed.** Props that vary only
+  by a horizontal flip make a plate read as wallpaper. Every mass, blade and
+  stem is built in a loop off `seed`.
+- **Recession is per-prop (`tint`), not one haze layer.** A haze over the plate
+  stops working the moment you zoom in; a per-prop filter survives it.
+- **One shape, several ramps.** A spire is a stalagmite, an obsidian shard or a
+  crystal depending only on which palette ramp fills it. Redrawing the same
+  shape per theme would have meant sixty-odd components and sixty chances to
+  drift. Where the *fill source* differs rather than the geometry, add a thin
+  variant (`CrystalSpire`, `DarkSpire`) over a shared builder.
+- A theme keyed to one hue (cave, volcano) needs a narrow `hueRange`. A wide
+  per-instance shift there reads as a mistake, not as natural variety.
+- **Hover scale and brightness on sprites are deliberately absent.** Sweeping
+  the pointer across the plate must not reveal what is clickable.
+- **A hidden sprite has no accessible name.** It would hand the answer to
+  anyone inspecting the tree. The HUD carries the target list; the button is
+  named only once found.
+
 ## Conventions
 
 - Don't reach into `node_modules/@webdevmario/pack-play` to patch something —
@@ -48,13 +108,22 @@ local iteration, `npm link` the checkout at
 - A game that needs a Pokémon-only field (hide & seek does) belongs here, not
   in the engine.
 - `npm run build` is the gate. Verify games by hand at 375px and desktop.
+- `npm run lint` fails inside a `.claude/worktrees/` checkout with `Plugin
+  "@next/next" was conflicted`, because eslint finds the worktree's config and
+  the main checkout's. Pre-existing. Use `npx tsc --noEmit` and `npm run build`
+  there instead.
+- `node_modules` goes stale against `package.json` in a worktree. If the dev
+  server throws `Cannot find module './future/route-modules/pages/builtin/
+  _error'`, run `npm ci`, then `rm -rf .next`, then restart. Swapping
+  `node_modules` under a running dev server always breaks it.
 
 ## Open work
 
 Priority order. Dates are absolute.
 
-1. **Nothing is blocked.** The engine split landed 2026-12-08; all five games
-   and the Pokédex behave as before.
+1. **Nothing is blocked.** The engine split landed 2026-12-08 and the Hide &
+   Seek art rebuild landed the same day; all five games and the Pokédex behave
+   as before.
 2. **The quiz mode has no page here** (2026-12-08). `buildQuizQuestion` exists,
    is tested, and was swept over this repo's real 1,351 rows (2,000 rounds, all
    invariants held) — but this app has no quiz route, since the mode was scoped
@@ -69,10 +138,11 @@ Priority order. Dates are absolute.
    `grid-cols-5` with `h-20 w-20` cards and `gap-2` needs 432px plus page
    padding, so the hard (6-column) board is worse. Not introduced by the engine
    split; it was there before and is still there.
-4. **`.eslintrc.json` conflicts inside a worktree** (2026-12-08, pre-existing).
-   A worktree under `.claude/worktrees/` inherits the repo root's config too, so
-   `next lint` reports `Plugin "@next/next" was conflicted`. Harmless — the
-   build still succeeds — but noisy.
+4. **Scene tuning is by eye and never finished** (2026-12-08). The five plates
+   were checked at desktop and 375px and all read as places. The thinnest are
+   volcano and cave: both are low on tall cover, so sprites there hide less
+   than they do in the forest. If that needs fixing, add a wide `shrub` to
+   those catalogues rather than raising `density`, which just adds clutter.
 
 ### What the dog app (Pup Parade) still needs
 
@@ -99,3 +169,20 @@ question is entirely **data**.
 - Prior art worth a look for assets and tone: `tater-tot-brain-gym` already has
   a kids' "Dog Pack" with photo dogs and trading cards. Different app, not a
   dependency.
+
+
+## Decided against
+
+- **Vendored OpenMoji art for Hide & Seek** (2026-12-08). An `/art-lab` route
+  compared three directions on the same seed: A was the old flat props, B was
+  26 vendored OpenMoji SVGs, C was per-instance procedural props. Mario chose
+  C. B would have got the other four themes almost free, but the emoji set is
+  drawn to be read at 16px in a row of text, and a plate of it never cohered.
+  The composer, which was the larger win, was shared by B and C and shipped
+  either way. The lab, `components/art-lab/`, `public/art/` and
+  `scripts/fetch-openmoji.mjs` were all deleted with the decision.
+- **Generalising this repo in place, or forking it, to get a dog version**
+  (2026-12-08). A shared package extracted into its own repo instead. One repo
+  with content packs was faster and a fork faster still, but Mario wanted the
+  separation.
+- **Hide & Seek for the dog app** (2026-12-08). Deliberately out of scope.

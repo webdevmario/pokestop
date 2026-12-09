@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { getSpriteUrl } from "@/lib/pokemon";
 
 import Backdrop from "./backdrop";
-import ForegroundFrame from "./foreground-frame";
+import type { Composition } from "./composition";
 import { SceneProp } from "./props";
 import type { PlacedMon, PlacedProp, SceneItem, Theme } from "./types";
 
@@ -17,13 +17,12 @@ interface Props {
   /** Click that didn't land on a Pokemon. */
   onMissClick: () => void;
   animate: boolean;
-  /** Seeds the foreground framing foliage alongside the rest of the scene. */
-  seed: number;
+  /** The arrangement behind `items`; the backdrop paints its trail and glades. */
+  composition: Composition;
 }
 
 function PropNode({ item, theme }: { item: PlacedProp; theme: Theme }) {
-  const w = item.width * item.scale;
-  const h = item.height * item.scale;
+  const { width: w, height: h } = item;
   return (
     <div
       className="absolute"
@@ -43,6 +42,8 @@ function PropNode({ item, theme }: { item: PlacedProp; theme: Theme }) {
       <SceneProp
         prop={item.prop}
         palette={theme.palette}
+        seed={item.seed}
+        tint={item.tint}
         interactive={item.layer === "mid"}
       />
     </div>
@@ -60,7 +61,7 @@ function MonNode({
   animate: boolean;
   onClick: () => void;
 }) {
-  const size = item.width * item.scale;
+  const size = item.width;
 
   return (
     <button
@@ -138,7 +139,7 @@ function SceneStage({
   onMonClick,
   onMissClick,
   animate,
-  seed,
+  composition,
 }: Props) {
   return (
     <div
@@ -146,7 +147,12 @@ function SceneStage({
       style={{ width, height }}
       onClick={onMissClick}
     >
-      <Backdrop theme={theme} width={width} height={height} />
+      <Backdrop
+        theme={theme}
+        width={width}
+        height={height}
+        composition={composition}
+      />
 
       {items.map((item) =>
         item.kind === "prop" ? (
@@ -161,17 +167,6 @@ function SceneStage({
           />
         )
       )}
-
-      {/*
-        Framing foliage, above every Pokemon so the nearest ones are genuinely
-        part-hidden by it, and inert so it never steals their clicks.
-      */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ zIndex: 190_000 }}
-      >
-        <ForegroundFrame theme={theme} width={width} height={height} seed={seed} />
-      </div>
 
       {/* Palette-binding haze, above everything, inert. */}
       <div

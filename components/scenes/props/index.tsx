@@ -1,102 +1,102 @@
-import type { ThemePalette } from "../types";
+import type { ThemePalette, Tint } from "../types";
 
 import * as beach from "./beach";
 import * as cave from "./cave";
-import * as forest from "./forest";
+import * as generic from "./generic";
 import * as graveyard from "./graveyard";
 import type { PropComponent } from "./shared";
 import * as volcano from "./volcano";
 
 /**
- * Every authored prop, keyed by the name themes.ts refers to.
+ * Every prop, keyed by the name a theme's catalogue refers to.
  *
- * Props are grouped per theme in their own files; a few read naturally in more
- * than one scene (rocks, bare trees) and are aliased rather than redrawn.
+ * Most names resolve to a shape from `generic.tsx`, which takes all its colour
+ * from the theme palette: a `spire` is a stalagmite underground, an obsidian
+ * shard on the volcano and a crystal wherever the accents are bright. Only the
+ * shapes that would be nonsense elsewhere — a palm, a mausoleum, a lava flow —
+ * live in a theme's own file.
+ *
+ * Aliases are deliberate. `driftwood` and `log` are the same geometry under
+ * different ramps, and redrawing one of them would mean two things to maintain
+ * and two chances to drift.
  */
 export const PROP_COMPONENTS: Record<string, PropComponent> = {
   // Forest
-  conifer: forest.ConiferTall,
-  "conifer-squat": forest.ConiferSquat,
-  oak: forest.OakTree,
-  birch: forest.BirchTree,
-  "rock-granite": forest.RockGranite,
-  "rock-mossy": forest.RockMossy,
-  "bush-berry": forest.BushBerry,
-  "bush-leafy": forest.BushLeafy,
-  fern: forest.FernCluster,
-  mushrooms: forest.MushroomCluster,
-  log: forest.FallenLog,
-  stump: forest.TreeStump,
-  flowers: forest.FlowerPatch,
-  grass: forest.GrassTuft,
-  "bloom-cluster": forest.BloomCluster,
+  "hollow-stump": generic.HollowStump,
+  oak: generic.LeafTree,
+  pine: generic.Conifer,
+  birch: generic.PaleTree,
+  bush: generic.Shrub,
+  bramble: generic.BerryShrub,
+  boulder: generic.Boulder,
+  log: generic.Log,
+  fern: generic.Fern,
+  grass: generic.GrassTuft,
+  clover: generic.Clover,
+  flower: generic.Flower,
+  mushroom: generic.Fungus,
 
   // Cave
-  "boulder-round": cave.BoulderRound,
-  "boulder-cracked": cave.BoulderCracked,
-  "rock-slab": cave.RockSlab,
-  rubble: cave.RubblePile,
-  "crystal-spire": cave.CrystalSpire,
-  "crystal-cluster": cave.CrystalCluster,
-  geode: cave.Geode,
-  stalagmites: cave.Stalagmites,
   "cave-column": cave.CaveColumn,
+  "crystal-cluster": cave.CrystalCluster,
   "cave-pool": cave.CavePool,
-  "mineral-vein": cave.MineralVein,
-  "glow-mushrooms": cave.GlowMushrooms,
+  "glow-fungus": cave.GlowFungus,
+  "crystal-spire": generic.CrystalSpire,
+  "crystal-shard": generic.CrystalSpire,
+  "rock-slab": generic.Slab,
+  rubble: generic.Pebbles,
+  "cave-moss": generic.Clover,
 
   // Beach
-  "palm-tall": beach.PalmTall,
-  "palm-bent": beach.PalmBent,
-  "palm-young": beach.PalmYoung,
-  "beach-rock": beach.BeachRockLarge,
-  "beach-stone": beach.BeachRockSmall,
-  driftwood: beach.Driftwood,
-  shells: beach.ShellCluster,
-  umbrella: beach.BeachUmbrella,
-  tidepool: beach.Tidepool,
+  palm: beach.Palm,
+  umbrella: beach.Umbrella,
+  shells: beach.Shells,
   starfish: beach.Starfish,
-  "dune-grass": beach.DuneGrass,
   coral: beach.Coral,
+  tidepool: beach.Tidepool,
+  "beach-rock": generic.Boulder,
+  driftwood: generic.Log,
+  "dune-bush": generic.Shrub,
+  "dune-grass": generic.GrassTuft,
+  "beach-stone": generic.Pebbles,
 
   // Graveyard
-  "tomb-rounded": graveyard.TombRounded,
-  "tomb-cross": graveyard.TombCross,
-  "tomb-broken": graveyard.TombBroken,
-  "bare-tree": graveyard.BareTreeGnarled,
-  "bare-tree-leaning": graveyard.BareTreeLeaning,
   mausoleum: graveyard.Mausoleum,
-  crypt: graveyard.Crypt,
-  fence: graveyard.IronFence,
-  candles: graveyard.CandleCluster,
-  statue: graveyard.BrokenStatue,
+  tomb: graveyard.Tomb,
+  "tomb-cross": graveyard.TombCross,
   lantern: graveyard.Lantern,
-  mound: graveyard.GraveMound,
+  fence: graveyard.IronFence,
+  candles: graveyard.Candles,
+  "bare-tree": generic.BareTree,
+  mound: generic.Mound,
+  "crypt-slab": generic.Slab,
+  "dead-grass": generic.GrassTuft,
+  "night-bloom": generic.Flower,
 
   // Volcano
-  "lava-jagged": volcano.LavaRockJagged,
-  "lava-round": volcano.LavaRockRound,
-  "lava-shards": volcano.LavaShards,
-  obsidian: volcano.ObsidianSpire,
   basalt: volcano.BasaltColumns,
-  "lava-flow": volcano.LavaFlow,
-  "molten-pool": volcano.MoltenPool,
-  ash: volcano.AshMound,
-  ember: volcano.EmberCluster,
-  "scorched-tree": volcano.ScorchedTree,
   vent: volcano.SmokeVent,
-  crust: volcano.CooledCrust,
+  "lava-flow": volcano.LavaFlow,
+  embers: volcano.EmberCluster,
+  "cinder-tuft": volcano.CinderTuft,
+  obsidian: generic.DarkSpire,
+  "scorched-tree": generic.BareTree,
+  "lava-rock": generic.Boulder,
+  crust: generic.Slab,
+  "ash-pebbles": generic.Pebbles,
 };
 
 interface RenderProps {
   prop: string;
   palette: ThemePalette;
+  seed: number;
+  tint: Tint;
   /** Foreground props hide Pokemon but must never intercept their clicks. */
   interactive: boolean;
 }
 
-export function SceneProp({ prop, palette, interactive }: RenderProps) {
-  const Component = PROP_COMPONENTS[prop] ?? forest.BushLeafy;
+export function SceneProp({ prop, palette, seed, tint, interactive }: RenderProps) {
+  const Component = PROP_COMPONENTS[prop] ?? generic.Shrub;
   return (
     <svg
       viewBox="0 0 100 100"
@@ -113,9 +113,14 @@ export function SceneProp({ prop, palette, interactive }: RenderProps) {
       style={{
         overflow: "visible",
         pointerEvents: interactive ? "visiblePainted" : "none",
+        /*
+         * The per-instance colour shift. Rounded, so a plate of 400 props
+         * produces a few dozen distinct filter strings rather than 400.
+         */
+        filter: `hue-rotate(${tint.hue.toFixed(0)}deg) saturate(${tint.saturate.toFixed(2)}) brightness(${tint.brightness.toFixed(2)})`,
       }}
     >
-      <Component p={palette} />
+      <Component p={palette} seed={seed} />
     </svg>
   );
 }
