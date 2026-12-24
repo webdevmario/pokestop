@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
 import { buildMatchingDeck, type MatchCard } from "@webdevmario/pack-play";
 import {
@@ -14,7 +15,8 @@ import {
   type DifficultyOption,
 } from "@webdevmario/pack-play/ui";
 import { useGameTimer } from "@webdevmario/pack-play/hooks";
-import { toEntities, type Pokemon } from "@/lib/pokemon";
+import { toEntities } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -24,13 +26,13 @@ const GRID_CONFIG: Record<Difficulty, { pairs: number; cols: string }> = {
   hard: { pairs: 15, cols: "grid-cols-6" },
 };
 
-const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
-  Object.keys(GRID_CONFIG) as Difficulty[]
-).map((value) => ({
-  value,
-  label: value,
-  hint: `${GRID_CONFIG[value].pairs} pairs`,
-}));
+const DIFFICULTIES: DifficultyOption<Difficulty>[] = (Object.keys(GRID_CONFIG) as Difficulty[]).map(
+  (value) => ({
+    value,
+    label: value,
+    hint: `${GRID_CONFIG[value].pairs} pairs`,
+  }),
+);
 
 function MatchingScreen() {
   const [cards, setCards] = useState<MatchCard[]>([]);
@@ -40,7 +42,9 @@ function MatchingScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [gameStarted, setGameStarted] = useState(false);
   const [gameWon, setGameWon] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { loading, failed, load, cancel } = usePokemonLoader();
+  /** The pause before a turned pair is matched or flipped back. */
+  const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
   const timer = useGameTimer();
   // Depend on the stable callbacks, not the timer object, which changes
   // identity on every tick.
@@ -48,20 +52,21 @@ function MatchingScreen() {
 
   const totalPairs = GRID_CONFIG[difficulty].pairs;
 
-  const startGame = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch(`/api/pokemon?random=${totalPairs}&spritesOnly=1`);
-    const data = await res.json();
+  const startGame = useCallback(() => {
+    void load({ random: String(totalPairs), spritesOnly: "1" }, ({ pokemon }) => {
+      // A pair still settling in the old game must not count in this one.
+      clearTimeout(settling.current);
+      setCards(buildMatchingDeck(toEntities(pokemon)));
+      setFlippedIds([]);
+      setMoves(0);
+      setMatchCount(0);
+      setGameWon(false);
+      setGameStarted(true);
+      startTimer();
+    });
+  }, [load, totalPairs, startTimer]);
 
-    setCards(buildMatchingDeck(toEntities(data.pokemon as Pokemon[])));
-    setFlippedIds([]);
-    setMoves(0);
-    setMatchCount(0);
-    setGameWon(false);
-    setGameStarted(true);
-    setLoading(false);
-    startTimer();
-  }, [totalPairs, startTimer]);
+  useEffect(() => () => clearTimeout(settling.current), []);
 
   const handleCardClick = (uid: string) => {
     if (flippedIds.length >= 2) return;
@@ -74,25 +79,18 @@ function MatchingScreen() {
 
     setFlippedIds(newFlipped);
 
-    setCards((prev) =>
-      prev.map((c) => (c.uid === uid ? { ...c, flipped: true } : c))
-    );
+    setCards((prev) => prev.map((c) => (c.uid === uid ? { ...c, flipped: true } : c)));
 
     if (newFlipped.length === 2) {
       setMoves((m) => m + 1);
 
-      const [firstUid, secondUid] = newFlipped;
-      const first = cards.find((c) => c.uid === firstUid)!;
-      const second = cards.find((c) => c.uid === secondUid)!;
+      const first = cards.find((c) => c.uid === newFlipped[0]);
+      if (!first) return;
 
-      if (first.entityId === second.entityId) {
+      if (first.entityId === card.entityId) {
         // Match!
-        setTimeout(() => {
-          setCards((prev) =>
-            prev.map((c) =>
-              c.entityId === first.entityId ? { ...c, matched: true } : c
-            )
-          );
+        settling.current = setTimeout(() => {
+          setCards((prev) => prev.map((c) => (c.entityId === first.entityId ? { ...c, matched: true } : c)));
           setFlippedIds([]);
           setMatchCount((m) => {
             const newCount = m + 1;
@@ -105,13 +103,9 @@ function MatchingScreen() {
         }, 400);
       } else {
         // No match — flip back
-        setTimeout(() => {
+        settling.current = setTimeout(() => {
           setCards((prev) =>
-            prev.map((c) =>
-              newFlipped.includes(c.uid) && !c.matched
-                ? { ...c, flipped: false }
-                : c
-            )
+            prev.map((c) => (newFlipped.includes(c.uid) && !c.matched ? { ...c, flipped: false } : c)),
           );
           setFlippedIds([]);
         }, 800);
@@ -127,14 +121,13 @@ function MatchingScreen() {
       />
 
       <main className="mx-auto min-h-screen max-w-4xl px-4 py-8">
-        <PageHeader
-          title="Matching"
-          subtitle="Find all the matching Pokémon pairs!"
-        >
+        <PageHeader title="Matching" subtitle="Find all the matching Pokémon pairs!">
           <DifficultyPills
             options={DIFFICULTIES}
             value={difficulty}
             onChange={(d) => {
+              cancel();
+              clearTimeout(settling.current);
               setDifficulty(d);
               setGameStarted(false);
               resetTimer();
@@ -155,11 +148,10 @@ function MatchingScreen() {
         )}
 
         {gameWon && (
-          <WinBanner
-            title="You win!"
-            detail={`Completed in ${moves} moves and ${timer.formatted}`}
-          />
+          <WinBanner title="You win!" detail={`Completed in ${moves} moves and ${timer.formatted}`} />
         )}
+
+        {failed && <LoadError onRetry={startGame} />}
 
         {loading && (
           <div
@@ -168,25 +160,20 @@ function MatchingScreen() {
             className={`grid ${GRID_CONFIG[difficulty].cols} mx-auto max-w-fit gap-2`}
           >
             {Array.from({ length: totalPairs * 2 }).map((_, i) => (
-              <Skeleton
-                key={i}
-                className="h-20 w-20 rounded-control sm:h-24 sm:w-24"
-              />
+              <Skeleton key={i} className="h-20 w-20 rounded-control sm:h-24 sm:w-24" />
             ))}
           </div>
         )}
 
         {/* Card grid */}
         {gameStarted && !loading && (
-          <div
-            className={`grid ${GRID_CONFIG[difficulty].cols} mx-auto max-w-fit gap-2`}
-          >
+          <div className={`grid ${GRID_CONFIG[difficulty].cols} mx-auto max-w-fit gap-2`}>
             {cards.map((card) => (
               // perspective lives on a wrapper: without it rotateY is an
               // orthographic mirror that reads as a snap, not a card turning.
               <div
                 key={card.uid}
-                className={`h-20 w-20 [perspective:800px] transition-[opacity,filter] duration-300 sm:h-24 sm:w-24 ${
+                className={`h-20 w-20 transition-[opacity,filter] duration-300 [perspective:800px] sm:h-24 sm:w-24 ${
                   card.matched ? "opacity-60 saturate-50" : ""
                 }`}
               >
@@ -194,39 +181,21 @@ function MatchingScreen() {
                   type="button"
                   onClick={() => handleCardClick(card.uid)}
                   disabled={card.matched || card.flipped}
-                  aria-label={
-                    card.flipped || card.matched ? card.name : "Hidden card"
-                  }
+                  aria-label={card.flipped || card.matched ? card.name : "Hidden card"}
                   // transform is written here and nowhere else — the matched state
                   // uses opacity/saturate on the wrapper so nothing competes for it.
                   className={`relative h-full w-full rounded-control transition-transform duration-300 [transform-style:preserve-3d] [will-change:transform] ${
-                    card.flipped || card.matched
-                      ? "[transform:rotateY(180deg)]"
-                      : "cursor-pointer"
+                    card.flipped || card.matched ? "[transform:rotateY(180deg)]" : "cursor-pointer"
                   }`}
                 >
                   {/* Card back (face down) */}
                   <div className="absolute inset-0 flex items-center justify-center rounded-control border-2 border-primary bg-primary [backface-visibility:hidden] [transform:translateZ(0)]">
-                    <Image
-                      src="/pokeball.png"
-                      alt=""
-                      width={36}
-                      height={36}
-                      className="opacity-40"
-                    />
+                    <Image src="/pokeball.png" alt="" width={36} height={36} className="opacity-40" />
                   </div>
                   {/* Card front (face up) */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-control border border-border/10 bg-surface-raised [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(0)]">
-                    <Image
-                      src={card.imageUrl}
-                      alt={card.name}
-                      width={56}
-                      height={56}
-                      sizes="56px"
-                    />
-                    <p className="mt-0.5 text-[9px] capitalize text-text-muted">
-                      {card.name}
-                    </p>
+                    <Image src={card.imageUrl} alt={card.name} width={56} height={56} sizes="56px" />
+                    <p className="mt-0.5 text-[9px] capitalize text-text-muted">{card.name}</p>
                   </div>
                 </button>
               </div>

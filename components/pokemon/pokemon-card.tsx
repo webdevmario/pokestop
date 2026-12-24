@@ -2,15 +2,13 @@ import Image from "next/image";
 import { useState } from "react";
 
 import {
+  FALLBACK_COLORS,
   TYPE_COLORS,
   getOfficialArtUrl,
   formatPokemonId,
   type Pokemon,
 } from "@/lib/pokemon";
-import {
-  decimetersToFeetAndInches,
-  hectogramsToPounds,
-} from "@/services/unit-conversion.service";
+import { decimetersToFeetAndInches, hectogramsToPounds } from "@/services/unit-conversion.service";
 
 interface Props {
   pokemon: Pokemon;
@@ -30,14 +28,13 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
   const [flipped, setFlipped] = useState(false);
 
   const primaryType = pokemon.types[0] || "normal";
-  const typeColor = TYPE_COLORS[primaryType] || TYPE_COLORS.normal;
+  const typeColor = TYPE_COLORS[primaryType] ?? FALLBACK_COLORS;
   const gradient = `linear-gradient(135deg, ${typeColor.bg}33, ${typeColor.bg}66)`;
 
   // Each face gets exactly ONE transform declaration. Splitting translateZ into a
   // second utility would silently override the back face's rotateY and render
   // both faces at once.
-  const faceClasses =
-    "absolute inset-0 overflow-hidden [backface-visibility:hidden]";
+  const faceClasses = "absolute inset-0 overflow-hidden [backface-visibility:hidden]";
 
   return (
     <div
@@ -49,11 +46,7 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
       <button
         type="button"
         onClick={() => showBack && setFlipped((f) => !f)}
-        aria-label={
-          showBack
-            ? `${pokemon.name} artwork, activate to show stats`
-            : `${pokemon.name} artwork`
-        }
+        aria-label={showBack ? `${pokemon.name} artwork, activate to show stats` : `${pokemon.name} artwork`}
         aria-pressed={showBack ? flipped : undefined}
         disabled={!showBack}
         className={`relative h-full w-full transition-transform duration-500 [transform-style:preserve-3d] [will-change:transform] ${
@@ -62,11 +55,8 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
         style={{ transform: flipped ? "rotateY(180deg)" : undefined }}
       >
         {/* Front — artwork */}
-        <div
-          className={faceClasses}
-          style={{ background: gradient, transform: "translateZ(0)" }}
-        >
-          <span className="absolute top-3 left-4 z-10 text-xs font-mono text-white/50">
+        <div className={faceClasses} style={{ background: gradient, transform: "translateZ(0)" }}>
+          <span className="absolute left-4 top-3 z-10 font-mono text-xs text-white/50">
             {formatPokemonId(pokemon.id)}
           </span>
           <Image
@@ -95,12 +85,8 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
           >
             <div className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center">
               <div>
-                <span className="block font-mono text-xs text-white/50">
-                  {formatPokemonId(pokemon.id)}
-                </span>
-                <h3 className="text-xl font-bold capitalize text-white">
-                  {pokemon.name}
-                </h3>
+                <span className="block font-mono text-xs text-white/50">{formatPokemonId(pokemon.id)}</span>
+                <h3 className="text-xl font-bold capitalize text-white">{pokemon.name}</h3>
               </div>
 
               <div className="flex flex-wrap justify-center gap-2">
@@ -131,9 +117,7 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
                   <span className="mb-0.5 block text-[10px] uppercase tracking-wide text-white/50">
                     Weight
                   </span>
-                  <span className="font-semibold text-white">
-                    {hectogramsToPounds(pokemon.weight)} lbs
-                  </span>
+                  <span className="font-semibold text-white">{hectogramsToPounds(pokemon.weight)} lbs</span>
                 </div>
               </div>
 

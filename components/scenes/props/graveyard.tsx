@@ -35,7 +35,11 @@ export const Tomb: PropComponent = ({ p, seed }) => {
         ))}
       </g>
       {/* Moss creeping up from the base. */}
-      <path d={lobed(50 - halfW * 0.5, 92, halfW * 0.5, 6, 7, rng, 0.3)} fill={p.foliage[1]} {...ink(p, 1.5)} />
+      <path
+        d={lobed(50 - halfW * 0.5, 92, halfW * 0.5, 6, 7, rng, 0.3)}
+        fill={p.foliage[1]}
+        {...ink(p, 1.5)}
+      />
     </g>
   );
 };
@@ -131,8 +135,13 @@ export const IronFence: PropComponent = ({ p, seed }) => {
           const bend = (rng() - 0.5) * 9;
           return (
             <g key={i}>
-              <path d={`M ${x.toFixed(1)} 96 Q ${(x + bend * 0.5).toFixed(1)} ${((96 + top) / 2).toFixed(1)} ${(x + bend).toFixed(1)} ${top.toFixed(1)}`} />
-              <path d={`M ${(x + bend).toFixed(1)} ${top.toFixed(1)} l ${(bend * 0.4).toFixed(1)} -5`} strokeWidth={4.4} />
+              <path
+                d={`M ${x.toFixed(1)} 96 Q ${(x + bend * 0.5).toFixed(1)} ${((96 + top) / 2).toFixed(1)} ${(x + bend).toFixed(1)} ${top.toFixed(1)}`}
+              />
+              <path
+                d={`M ${(x + bend).toFixed(1)} ${top.toFixed(1)} l ${(bend * 0.4).toFixed(1)} -5`}
+                strokeWidth={4.4}
+              />
             </g>
           );
         })}

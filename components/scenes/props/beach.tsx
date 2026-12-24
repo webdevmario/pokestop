@@ -85,7 +85,7 @@ export const Umbrella: PropComponent = ({ p, seed }) => {
           return (
             <path
               key={i}
-              d={`M ${cx} ${cy - 10} L ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${((x0 + x1) / 2).toFixed(1)} ${(((y0 + y1) / 2) + 5).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)} Z`}
+              d={`M ${cx} ${cy - 10} L ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${((x0 + x1) / 2).toFixed(1)} ${((y0 + y1) / 2 + 5).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)} Z`}
               fill={i % 2 ? p.accents[0] : p.accents[2]}
             />
           );
@@ -93,9 +93,7 @@ export const Umbrella: PropComponent = ({ p, seed }) => {
       </g>
       <circle cx={cx} cy={cy - 11} r={3} fill={p.wood[0]} {...ink(p, 1.4)} />
       <Sheen d={`M ${cx - 18} ${cy + 2} Q ${cx} ${cy - 8} ${cx + 18} ${cy + 2}`} width={2.4} opacity={0.25} />
-      {rng() > 0.5 && (
-        <ellipse cx={50} cy={96} rx={26} ry={5} fill={p.ink} opacity={0.12} />
-      )}
+      {rng() > 0.5 && <ellipse cx={50} cy={96} rx={26} ry={5} fill={p.ink} opacity={0.12} />}
     </g>
   );
 };
@@ -135,7 +133,10 @@ export const Shells: PropComponent = ({ p, seed }) => {
             />
             <g {...mark(p.ink, 1, 0.4)}>
               {[-0.5, 0, 0.5].map((f, j) => (
-                <path key={j} d={`M ${(x + r * f).toFixed(1)} ${y.toFixed(1)} L ${(x + r * f * 0.5).toFixed(1)} ${(y - r * 1.1).toFixed(1)}`} />
+                <path
+                  key={j}
+                  d={`M ${(x + r * f).toFixed(1)} ${y.toFixed(1)} L ${(x + r * f * 0.5).toFixed(1)} ${(y - r * 1.1).toFixed(1)}`}
+                />
               ))}
             </g>
           </g>
@@ -188,7 +189,7 @@ export const Coral: PropComponent = ({ p, seed }) => {
         strokeWidth={w}
         strokeLinecap="round"
         opacity={depth === 0 ? 0.85 : 1}
-      />
+      />,
     );
     if (depth === 0) return;
     grow(x2, y2, angle - 0.5 - rng() * 0.3, len * 0.66, w * 0.7, depth - 1);

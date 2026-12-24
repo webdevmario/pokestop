@@ -15,9 +15,7 @@ function MainHeader() {
     cn(
       "flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium",
       "transition-[background-color,color] duration-200",
-      isActive
-        ? "bg-primary text-white"
-        : "text-text-muted hover:bg-border/5 hover:text-text"
+      isActive ? "bg-primary text-white" : "text-text-muted hover:bg-border/5 hover:text-text",
     );
 
   return (
@@ -65,11 +63,7 @@ function MainHeader() {
           className="p-2 text-text md:hidden"
           onClick={() => setMobileOpen((open) => !open)}
         >
-          {mobileOpen ? (
-            <X aria-hidden className="h-6 w-6" />
-          ) : (
-            <Menu aria-hidden className="h-6 w-6" />
-          )}
+          {mobileOpen ? <X aria-hidden className="h-6 w-6" /> : <Menu aria-hidden className="h-6 w-6" />}
         </button>
       </div>
 

@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  HelpCircle,
-  Layers,
-  Leaf,
-  Search,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, HelpCircle, Layers, Leaf, Search, type LucideIcon } from "lucide-react";
 
 import pokemonFile from "@/data/pokemon.json";
 

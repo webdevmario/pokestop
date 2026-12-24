@@ -1,12 +1,9 @@
 import { Eye, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
-import {
-  composeScene,
-  placeMons,
-  type Composition,
-} from "@/components/scenes/composition";
+import { composeScene, placeMons, type Composition } from "@/components/scenes/composition";
 import SceneStage from "@/components/scenes/scene-stage";
 import SeekHud from "@/components/scenes/seek-hud";
 import TargetStrip from "@/components/scenes/target-strip";
@@ -22,9 +19,9 @@ import {
   WinBanner,
   type DifficultyOption,
 } from "@webdevmario/pack-play/ui";
-import { useGameTimer } from "@webdevmario/pack-play/hooks";
-import { useReducedMotion } from "@webdevmario/pack-play/hooks";
+import { useGameTimer, useReducedMotion } from "@webdevmario/pack-play/hooks";
 import type { Pokemon } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -42,9 +39,9 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultySpec> = {
   hard: { targets: 7, population: 330, density: 1.2 },
 };
 
-const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
-  Object.keys(DIFFICULTY_CONFIG) as Difficulty[]
-).map((value) => ({ value, label: value }));
+const DIFFICULTIES: DifficultyOption<Difficulty>[] = (Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map(
+  (value) => ({ value, label: value }),
+);
 
 /**
  * The plate is this many times the viewport, so there's somewhere to pan to.
@@ -54,18 +51,6 @@ const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
 const PLATE_SCALE = 1.9;
 /** Unscaled sprite box; depth scale takes this to roughly 21-46px on screen. */
 const MON_BASE_SIZE = 38;
-
-/**
- * One sampled draw for the whole plate. This used to be several capped
- * requests, which were independent draws and so overlapped — the dedupe that
- * covered for it also meant the plate quietly came up short.
- */
-async function fetchPool(count: number): Promise<Pokemon[]> {
-  const res = await fetch(`/api/pokemon?random=${count}&spritesOnly=1`);
-  if (!res.ok) return [];
-  const data = await res.json();
-  return (data.pokemon ?? []) as Pokemon[];
-}
 
 function HideAndSeekScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -77,7 +62,7 @@ function HideAndSeekScreen() {
   const [misses, setMisses] = useState(0);
   const [gameStarted, setGameStarted] = useState(false);
   const [gameWon, setGameWon] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { loading, failed, load, cancel } = usePokemonLoader();
   const [sceneKey, setSceneKey] = useState(0);
   const [missMark, setMissMark] = useState<{
     x: number;
@@ -111,7 +96,7 @@ function HideAndSeekScreen() {
     () => () => {
       if (missTimeout.current) clearTimeout(missTimeout.current);
     },
-    []
+    [],
   );
 
   const plate = useMemo(
@@ -119,76 +104,74 @@ function HideAndSeekScreen() {
       w: Math.round(viewport.w * PLATE_SCALE),
       h: Math.round(viewport.h * PLATE_SCALE),
     }),
-    [viewport]
+    [viewport],
   );
 
   const cfg = DIFFICULTY_CONFIG[difficulty];
 
-  const startGame = useCallback(async () => {
-    setLoading(true);
+  const startGame = useCallback(() => {
     setMissMark(null);
 
-    const nextTheme = THEMES[Math.floor(Math.random() * THEMES.length)];
+    const nextTheme = THEMES[Math.floor(Math.random() * THEMES.length)] ?? THEMES[0];
     const seed = Math.floor(Math.random() * 999_999);
 
-    const pool = await fetchPool(cfg.population);
+    // One draw for the whole plate: several smaller ones would overlap.
+    void load({ random: String(cfg.population), spritesOnly: "1" }, ({ pokemon: pool }) => {
+      const targetList = pool.slice(0, cfg.targets);
+      const targetIds = new Set(targetList.map((p) => p.id));
 
-    const targetList = pool.slice(0, cfg.targets);
-    const targetIds = new Set(targetList.map((p) => p.id));
+      // Top up to the requested population by repeating decoys. A seek book may
+      // show the same creature twice; a decoy that duplicates a target may not,
+      // because then two sprites answer to one HUD slot.
+      const safe = pool.slice(cfg.targets).filter((p) => !targetIds.has(p.id));
+      const decoys: Pokemon[] = [];
+      const wanted = cfg.population - targetList.length;
+      for (let i = 0; i < wanted && safe.length > 0; i++) {
+        const decoy = safe[i % safe.length];
+        if (decoy) decoys.push(decoy);
+      }
 
-    // Top up to the requested population by repeating decoys. A seek book may
-    // show the same creature twice; a decoy that duplicates a target may not,
-    // because then two sprites answer to one HUD slot.
-    const safe = pool.slice(cfg.targets).filter((p) => !targetIds.has(p.id));
-    const decoys: Pokemon[] = [];
-    const wanted = cfg.population - targetList.length;
-    for (let i = 0; i < wanted && safe.length > 0; i++) {
-      decoys.push(safe[i % safe.length]);
-    }
+      /*
+       * Compose first, place second. The Pokemon are tucked against whatever
+       * cover the composer produced, so the arrangement has to exist before they
+       * can be positioned — which is the whole reason the plate now hides things
+       * with props instead of by shrinking sprites.
+       */
+      const composed = composeScene({
+        theme: nextTheme,
+        width: plate.w,
+        height: plate.h,
+        seed,
+        densityMultiplier: cfg.density,
+      });
 
-    /*
-     * Compose first, place second. The Pokemon are tucked against whatever
-     * cover the composer produced, so the arrangement has to exist before they
-     * can be positioned — which is the whole reason the plate now hides things
-     * with props instead of by shrinking sprites.
-     */
-    const composed = composeScene({
-      theme: nextTheme,
-      width: plate.w,
-      height: plate.h,
-      seed,
-      densityMultiplier: cfg.density,
+      const mons = placeMons({
+        targets: targetList,
+        decoys,
+        composition: composed,
+        sceneW: plate.w,
+        sceneH: plate.h,
+        theme: nextTheme,
+        seed,
+        baseSize: MON_BASE_SIZE,
+      });
+
+      // One baseline-sorted pass over props and Pokemon together is what makes
+      // occlusion real; sorting them separately is what broke it before.
+      const merged: SceneItem[] = [...composed.props, ...mons].sort((a, b) => a.z - b.z);
+
+      setTheme(nextTheme);
+      setComposition(composed);
+      setItems(merged);
+      setTargets(targetList);
+      setFoundIds(new Set());
+      setMisses(0);
+      setGameWon(false);
+      setGameStarted(true);
+      setSceneKey((k) => k + 1);
+      startTimer();
     });
-
-    const mons = placeMons({
-      targets: targetList,
-      decoys,
-      composition: composed,
-      sceneW: plate.w,
-      sceneH: plate.h,
-      theme: nextTheme,
-      seed,
-      baseSize: MON_BASE_SIZE,
-    });
-
-    // One baseline-sorted pass over props and Pokemon together is what makes
-    // occlusion real; sorting them separately is what broke it before.
-    const merged: SceneItem[] = [...composed.props, ...mons].sort(
-      (a, b) => a.z - b.z
-    );
-
-    setTheme(nextTheme);
-    setComposition(composed);
-    setItems(merged);
-    setTargets(targetList);
-    setFoundIds(new Set());
-    setMisses(0);
-    setGameWon(false);
-    setGameStarted(true);
-    setSceneKey((k) => k + 1);
-    setLoading(false);
-    startTimer();
-  }, [cfg, plate, startTimer]);
+  }, [load, cfg, plate, startTimer]);
 
   const handleMonClick = useCallback(
     (mon: PlacedMon) => {
@@ -213,7 +196,7 @@ function HideAndSeekScreen() {
         });
       }
     },
-    [gameWon, foundIds, targets.length, stopTimer]
+    [gameWon, foundIds, targets.length, stopTimer],
   );
 
   const handleMissClick = useCallback(() => {
@@ -234,7 +217,6 @@ function HideAndSeekScreen() {
     setMissMark(null);
   }, [resetTimer]);
 
-
   useEffect(() => {
     if (!missMark) return;
     if (missTimeout.current) clearTimeout(missTimeout.current);
@@ -249,15 +231,13 @@ function HideAndSeekScreen() {
       />
 
       <main className="mx-auto min-h-screen max-w-7xl px-4 py-8">
-        <PageHeader
-          title="Hide & Seek"
-          subtitle="Find the target Pokémon hidden in the scene!"
-        >
+        <PageHeader title="Hide & Seek" subtitle="Find the target Pokémon hidden in the scene!">
           <DifficultyPills
             equalWidth
             options={DIFFICULTIES}
             value={difficulty}
             onChange={(d) => {
+              cancel();
               setDifficulty(d);
               setGameStarted(false);
               resetTimer();
@@ -286,30 +266,22 @@ function HideAndSeekScreen() {
           </Button>
         </PageHeader>
 
+        {failed && <LoadError onRetry={startGame} />}
+
         {loading && (
-          <Skeleton
-            className="mx-auto rounded-card"
-            style={{ width: viewport.w, height: viewport.h }}
-          />
+          <Skeleton className="mx-auto rounded-card" style={{ width: viewport.w, height: viewport.h }} />
         )}
 
         {gameStarted && !loading && composition && (
           <>
             <TargetStrip theme={theme} targets={targets} foundIds={foundIds} />
 
-            <SeekHud
-              time={timer.formatted}
-              misses={misses}
-              sceneName={theme.name}
-              onGiveUp={giveUp}
-            />
+            <SeekHud time={timer.formatted} misses={misses} sceneName={theme.name} onGiveUp={giveUp} />
 
             {gameWon && (
               <WinBanner
                 title="Found them all!"
-                detail={`${timer.formatted} with ${misses} miss${
-                  misses !== 1 ? "es" : ""
-                }`}
+                detail={`${timer.formatted} with ${misses} miss${misses !== 1 ? "es" : ""}`}
               />
             )}
 
@@ -359,11 +331,7 @@ function HideAndSeekScreen() {
         )}
 
         {!gameStarted && !loading && (
-          <Card
-            variant="raised"
-            padding="lg"
-            className="text-center text-text-muted"
-          >
+          <Card variant="raised" padding="lg" className="text-center text-text-muted">
             Choose a difficulty and click Start Game!
           </Card>
         )}

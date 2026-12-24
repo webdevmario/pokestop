@@ -1,13 +1,7 @@
 import type { Pokemon } from "@/lib/pokemon";
 
 import { mulberry32 } from "./layout";
-import type {
-  CatalogEntry,
-  PlacedMon,
-  PlacedProp,
-  PropRole,
-  Theme,
-} from "./types";
+import type { CatalogEntry, PlacedMon, PlacedProp, PropRole, Theme } from "./types";
 
 /**
  * Scene composer.
@@ -72,32 +66,30 @@ export function composeScene({
   const depthAt = (y: number) => (y - horizonY) / groundH;
 
   const byRole = (role: PropRole) => catalog.filter((c) => c.role === role);
-  const clusterTags = Array.from(
-    new Set(catalog.map((c) => c.cluster).filter(Boolean) as string[])
-  );
+  const clusterTags = Array.from(new Set(catalog.map((c) => c.cluster).filter(Boolean) as string[]));
 
-  const pick = <T,>(items: T[]): T => items[Math.floor(rng() * items.length)];
+  /** Callers check that there is something to pick. */
+  const pick = <T>(items: T[]) => items[Math.floor(rng() * items.length)] as T;
 
   /*
    * The path. A spline through three control points, from the bottom edge up to
    * the horizon. Nothing but ground detail is allowed inside its corridor,
    * which is where the plate gets its negative space.
    */
-  const ctrl = [0.2 + rng() * 0.6, 0.15 + rng() * 0.7, 0.25 + rng() * 0.5].map(
-    (t) => t * width
-  );
+  const near = (0.2 + rng() * 0.6) * width;
+  const middle = (0.15 + rng() * 0.7) * width;
+  const far = (0.25 + rng() * 0.5) * width;
   const smooth = (t: number) => t * t * (3 - 2 * t);
   const pathX = (depth: number) => {
     const d = Math.max(0, Math.min(1, depth));
     if (d < 0.5) {
       const t = smooth(d / 0.5);
-      return ctrl[2] + (ctrl[1] - ctrl[2]) * t;
+      return far + (middle - far) * t;
     }
     const t = smooth((d - 0.5) / 0.5);
-    return ctrl[1] + (ctrl[0] - ctrl[1]) * t;
+    return middle + (near - middle) * t;
   };
-  const pathHalfWidth = (depth: number) =>
-    width * (0.035 + 0.1 * Math.max(0, Math.min(1, depth)));
+  const pathHalfWidth = (depth: number) => width * (0.035 + 0.1 * Math.max(0, Math.min(1, depth)));
 
   const onPath = (x: number, depth: number, slack = 1) =>
     Math.abs(x - pathX(depth)) < pathHalfWidth(depth) * slack;
@@ -138,7 +130,7 @@ export function composeScene({
     x: number,
     y: number,
     w: number,
-    opts: { hue?: number; fore?: boolean } = {}
+    opts: { hue?: number; fore?: boolean } = {},
   ) => {
     const depth = depthAt(y);
     const hue = opts.hue ?? (rng() - 0.5) * hueRange;
@@ -172,9 +164,7 @@ export function composeScene({
   const area = (width * groundH) / 1_000_000;
 
   /* 1. Landmarks: a handful, very large, each one an anchor for the eye. */
-  const landmarks = byRole("landmark").length
-    ? byRole("landmark")
-    : byRole("canopy");
+  const landmarks = byRole("landmark").length ? byRole("landmark") : byRole("canopy");
   if (landmarks.length) {
     const landmarkCount = 2 + Math.floor(rng() * 3);
     for (let i = 0; i < landmarkCount; i++) {
@@ -239,8 +229,7 @@ export function composeScene({
         const y = cy + Math.sin(a) * spread * r * 0.55;
         if (x < -40 || x > width + 40 || y < horizonY || y > height + 40) continue;
         const d = depthAt(y);
-        const w =
-          BASE_UNIT * (0.34 + rng() * 0.2) * depthScale(d) * (1 - 0.25 * r);
+        const w = BASE_UNIT * (0.34 + rng() * 0.2) * depthScale(d) * (1 - 0.25 * r);
         push(pick(members), x, y, w, { hue: patchHue });
       }
     }
@@ -343,14 +332,13 @@ export function placeMons({
   // Shuffle the roster so targets don't take a predictable slice of the grid.
   for (let i = all.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
+    const [a, b] = [all[i], all[j]];
+    if (a && b) [all[i], all[j]] = [b, a];
   }
 
   // Candidate hiding spots: anything a sprite could stand behind.
   const cover = composition.props.filter(
-    (p) =>
-      p.layer === "mid" &&
-      (p.role === "shrub" || p.role === "canopy" || p.role === "landmark")
+    (p) => p.layer === "mid" && (p.role === "shrub" || p.role === "canopy" || p.role === "landmark"),
   );
 
   const cols = Math.max(1, Math.ceil(Math.sqrt(all.length * (sceneW / groundH))));
@@ -365,7 +353,7 @@ export function placeMons({
     let y = horizonY + gy * groundH;
 
     if (cover.length && rng() < 0.66) {
-      let best = cover[0];
+      let best: PlacedProp | undefined;
       let bestD = Infinity;
       for (const c of cover) {
         const dx = c.x - x;
@@ -376,7 +364,7 @@ export function placeMons({
           best = c;
         }
       }
-      if (Math.sqrt(bestD) < sceneW * 0.12) {
+      if (best && Math.sqrt(bestD) < sceneW * 0.12) {
         // Just behind its baseline, offset sideways under the mass.
         x = best.x + (rng() - 0.5) * best.width * 0.75;
         y = best.y - best.height * (0.05 + rng() * 0.3);

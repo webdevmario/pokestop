@@ -37,17 +37,13 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
       }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pt-3">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-text">
-          {theme.name}
-        </h2>
+        <h2 className="text-sm font-bold uppercase tracking-widest text-text">{theme.name}</h2>
         <span className="font-mono text-sm font-bold tabular-nums text-text-muted">
           {foundCount}/{targets.length} found
         </span>
       </div>
 
-      <p className="px-4 pb-3 pt-1 text-sm leading-snug text-text-muted">
-        {theme.intro}
-      </p>
+      <p className="px-4 pb-3 pt-1 text-sm leading-snug text-text-muted">{theme.intro}</p>
 
       {/*
         One row, always. `overflow-x-auto` with `shrink-0` children keeps the
@@ -65,13 +61,11 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
             <li
               key={t.id}
               className={`relative flex w-[92px] shrink-0 snap-start flex-col items-center gap-1 rounded-control border px-2 py-2 transition-colors ${
-                found
-                  ? "border-success/50 bg-success/15"
-                  : "border-border/15 bg-bg/40"
+                found ? "border-success/50 bg-success/15" : "border-border/15 bg-bg/40"
               }`}
             >
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the same
+                {/* oxlint-disable-next-line nextjs/no-img-element -- the same
                     ~1KB game sprite the plate renders; next/image adds nothing. */}
                 <img
                   src={getSpriteUrl(t.id)}
