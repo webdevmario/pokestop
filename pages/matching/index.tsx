@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
 import { buildMatchingDeck, type MatchCard } from "@webdevmario/pack-play";
 import {
@@ -14,7 +15,8 @@ import {
   type DifficultyOption,
 } from "@webdevmario/pack-play/ui";
 import { useGameTimer } from "@webdevmario/pack-play/hooks";
-import { toEntities, type Pokemon } from "@/lib/pokemon";
+import { toEntities } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -40,7 +42,9 @@ function MatchingScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [gameStarted, setGameStarted] = useState(false);
   const [gameWon, setGameWon] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { loading, failed, load, cancel } = usePokemonLoader();
+  /** The pause before a turned pair is matched or flipped back. */
+  const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
   const timer = useGameTimer();
   // Depend on the stable callbacks, not the timer object, which changes
   // identity on every tick.
@@ -48,20 +52,21 @@ function MatchingScreen() {
 
   const totalPairs = GRID_CONFIG[difficulty].pairs;
 
-  const startGame = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch(`/api/pokemon?random=${totalPairs}&spritesOnly=1`);
-    const data = await res.json();
+  const startGame = useCallback(() => {
+    void load({ random: String(totalPairs), spritesOnly: "1" }, ({ pokemon }) => {
+      // A pair still settling in the old game must not count in this one.
+      clearTimeout(settling.current);
+      setCards(buildMatchingDeck(toEntities(pokemon)));
+      setFlippedIds([]);
+      setMoves(0);
+      setMatchCount(0);
+      setGameWon(false);
+      setGameStarted(true);
+      startTimer();
+    });
+  }, [load, totalPairs, startTimer]);
 
-    setCards(buildMatchingDeck(toEntities(data.pokemon as Pokemon[])));
-    setFlippedIds([]);
-    setMoves(0);
-    setMatchCount(0);
-    setGameWon(false);
-    setGameStarted(true);
-    setLoading(false);
-    startTimer();
-  }, [totalPairs, startTimer]);
+  useEffect(() => () => clearTimeout(settling.current), []);
 
   const handleCardClick = (uid: string) => {
     if (flippedIds.length >= 2) return;
@@ -79,13 +84,12 @@ function MatchingScreen() {
     if (newFlipped.length === 2) {
       setMoves((m) => m + 1);
 
-      const [firstUid, secondUid] = newFlipped;
-      const first = cards.find((c) => c.uid === firstUid)!;
-      const second = cards.find((c) => c.uid === secondUid)!;
+      const first = cards.find((c) => c.uid === newFlipped[0]);
+      if (!first) return;
 
-      if (first.entityId === second.entityId) {
+      if (first.entityId === card.entityId) {
         // Match!
-        setTimeout(() => {
+        settling.current = setTimeout(() => {
           setCards((prev) => prev.map((c) => (c.entityId === first.entityId ? { ...c, matched: true } : c)));
           setFlippedIds([]);
           setMatchCount((m) => {
@@ -99,7 +103,7 @@ function MatchingScreen() {
         }, 400);
       } else {
         // No match — flip back
-        setTimeout(() => {
+        settling.current = setTimeout(() => {
           setCards((prev) =>
             prev.map((c) => (newFlipped.includes(c.uid) && !c.matched ? { ...c, flipped: false } : c)),
           );
@@ -122,6 +126,8 @@ function MatchingScreen() {
             options={DIFFICULTIES}
             value={difficulty}
             onChange={(d) => {
+              cancel();
+              clearTimeout(settling.current);
               setDifficulty(d);
               setGameStarted(false);
               resetTimer();
@@ -144,6 +150,8 @@ function MatchingScreen() {
         {gameWon && (
           <WinBanner title="You win!" detail={`Completed in ${moves} moves and ${timer.formatted}`} />
         )}
+
+        {failed && <LoadError onRetry={startGame} />}
 
         {loading && (
           <div

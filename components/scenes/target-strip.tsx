@@ -65,7 +65,7 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
               }`}
             >
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the same
+                {/* oxlint-disable-next-line nextjs/no-img-element -- the same
                     ~1KB game sprite the plate renders; next/image adds nothing. */}
                 <img
                   src={getSpriteUrl(t.id)}

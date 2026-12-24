@@ -98,8 +98,11 @@ export function getOfficialArtUrl(id: number): string {
   return `${SPRITE_BASE}/other/official-artwork/${id}.png`;
 }
 
+/** The normal type's, for a type we have no colors for. */
+export const FALLBACK_COLORS = { bg: "#A8A77A", text: "#fff" };
+
 export const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  normal: { bg: "#A8A77A", text: "#fff" },
+  normal: FALLBACK_COLORS,
   fire: { bg: "#EE8130", text: "#fff" },
   water: { bg: "#6390F0", text: "#fff" },
   electric: { bg: "#F7D02C", text: "#333" },

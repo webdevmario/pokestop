@@ -101,17 +101,23 @@ depth ramp is near-linear (`0.62 + 0.38 * depth`) instead of the squared
   anyone inspecting the tree. The HUD carries the target list; the button is
   named only once found.
 
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. `npm run format` writes the shared Prettier formatting (110
+characters). `npm run validate` runs types, lint (Oxlint, shared rules; ESLint is gone), formatting and tests; it passes before
+every commit, and GitHub runs it plus the build on every PR. Tests live in `tests/`, never in `pages/`, where every file becomes
+a page.
+
+Every page loads Pokémon through `usePokemonLoader` (`lib/use-pokemon-loader.ts`) and shows `LoadError` when it fails. Don't call
+`fetch` in a page: a failed answer would leave it loading forever, and a slow old answer could replace a newer one.
+
 ## Conventions
 
 - Don't reach into `node_modules/@webdevmario/pack-play` to patch something —
   fix it in that repo and bump the tag.
 - A game that needs a Pokémon-only field (hide & seek does) belongs here, not
   in the engine.
-- `npm run build` is the gate. Verify games by hand at 375px and desktop.
-- `npm run lint` fails inside a `.claude/worktrees/` checkout with `Plugin
-  "@next/next" was conflicted`, because eslint finds the worktree's config and
-  the main checkout's. Pre-existing. Use `npx tsc --noEmit` and `npm run build`
-  there instead.
+- `npm run validate` and `npm run build` are the gate. Verify games by hand at 375px and desktop.
 - `node_modules` goes stale against `package.json` in a worktree. If the dev
   server throws `Cannot find module './future/route-modules/pages/builtin/
   _error'`, run `npm ci`, then `rm -rf .next`, then restart. Swapping
@@ -143,6 +149,9 @@ Priority order. Dates are absolute.
    volcano and cave: both are low on tall cover, so sprites there hide less
    than they do in the forest. If that needs fixing, add a wide `shrub` to
    those catalogues rather than raising `density`, which just adds clutter.
+
+5. **Code standards** (2026-12-24): shared settings, checks on GitHub, tests, and a message when Pokémon don't load
+   ([PR #21](https://github.com/webdevmario/pokestop/pull/21)). Dependency upgrades come later.
 
 ### The dog app (Pup Parade) is built
 

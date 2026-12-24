@@ -12,7 +12,7 @@ import type { Theme } from "./types";
  * `cluster` tags group a species into patches: a bank of ferns, a bed of
  * blooms, a scatter of the same litter, each sharing one hue.
  */
-export const THEMES: Theme[] = [
+export const THEMES: [Theme, ...Theme[]] = [
   {
     id: "forest",
     name: "Viridian Forest",
@@ -192,7 +192,3 @@ export const THEMES: Theme[] = [
     ],
   },
 ];
-
-export function themeById(id: string): Theme {
-  return THEMES.find((t) => t.id === id) ?? THEMES[0];
-}

@@ -1,6 +1,7 @@
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
 import {
   buildWordSearch,
@@ -12,7 +13,8 @@ import {
 import { Button, Card, PageHeader, Skeleton, WinBanner } from "@webdevmario/pack-play/ui";
 import { useReducedMotion } from "@webdevmario/pack-play/hooks";
 
-import { toEntities, type Pokemon } from "@/lib/pokemon";
+import { toEntities } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 
 const GRID_SIZE = 14;
 const WORD_COUNT = 8;
@@ -61,7 +63,7 @@ function WordsearchScreen() {
   const [foundCells, setFoundCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
   const [gameComplete, setGameComplete] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { loading, failed, load } = usePokemonLoader();
   const reduced = useReducedMotion();
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -105,24 +107,20 @@ function WordsearchScreen() {
     return () => ro.disconnect();
   }, [grid]);
 
-  const generatePuzzle = useCallback(async () => {
-    setLoading(true);
+  const generatePuzzle = useCallback(() => {
     setSelectedCells([]);
     setFoundCells(new Set());
     setGameComplete(false);
 
-    const res = await fetch(`/api/pokemon?random=${SAMPLE_SIZE}`);
-    const data = await res.json();
-
-    const puzzle = buildWordSearch(wordSearchCandidates(toEntities(data.pokemon as Pokemon[])), {
-      gridSize: GRID_SIZE,
-      wordCount: WORD_COUNT,
+    void load({ random: String(SAMPLE_SIZE) }, ({ pokemon }) => {
+      const puzzle = buildWordSearch(wordSearchCandidates(toEntities(pokemon)), {
+        gridSize: GRID_SIZE,
+        wordCount: WORD_COUNT,
+      });
+      setGrid(puzzle.grid);
+      setPlacedWords(puzzle.words);
     });
-
-    setGrid(puzzle.grid);
-    setPlacedWords(puzzle.words);
-    setLoading(false);
-  }, []);
+  }, [load]);
 
   const handleCellMouseDown = (row: number, col: number) => {
     const key = `${row}-${col}`;
@@ -167,14 +165,12 @@ function WordsearchScreen() {
     setSelectedCells([]);
   };
 
-  useEffect(() => {
-    generatePuzzle();
-  }, [generatePuzzle]);
+  useEffect(generatePuzzle, [generatePuzzle]);
 
   // Touch support
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isSelecting) return;
     const touch = e.touches[0];
+    if (!isSelecting || !touch) return;
     const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
     if (el && el.dataset?.row && el.dataset?.col) {
       handleCellMouseEnter(parseInt(el.dataset.row), parseInt(el.dataset.col));
@@ -206,9 +202,12 @@ function WordsearchScreen() {
             <Skeleton className="h-[500px] w-[500px] max-w-full rounded-card" />
             <Skeleton className="h-[320px] w-[200px] rounded-card" />
           </div>
+        ) : failed ? (
+          <LoadError onRetry={generatePuzzle} />
         ) : (
           <div className="flex flex-col items-start justify-center gap-8 lg:flex-row">
             {/* Grid */}
+            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- words are traced by dragging */}
             <div
               className="touch-none select-none"
               onMouseUp={handleMouseUp}
@@ -236,6 +235,7 @@ function WordsearchScreen() {
                       const isSelected = selectedCells.includes(key);
 
                       return (
+                        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- words are traced by dragging
                         <div
                           key={key}
                           data-row={ri}

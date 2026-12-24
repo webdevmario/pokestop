@@ -105,10 +105,11 @@ export function lobed(
     const k = 1 + (rng() - 0.5) * 2 * jitter;
     pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
   }
-  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < pts.length; i++) {
-    const cur = pts[i];
-    const next = pts[(i + 1) % pts.length];
+  const [first] = pts;
+  if (!first) return "";
+  let d = `M ${first[0].toFixed(1)} ${first[1].toFixed(1)}`;
+  for (const [i, cur] of pts.entries()) {
+    const next = pts[i + 1] ?? first;
     const mx = (cur[0] + next[0]) / 2;
     const my = (cur[1] + next[1]) / 2;
     const bx = mx + (mx - cx) * 0.38;

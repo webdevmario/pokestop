@@ -2,6 +2,7 @@ import { ArrowRight, Flame, Lightbulb } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
 import { buildSilhouetteRound, type Round, type Similarity } from "@webdevmario/pack-play";
 import {
@@ -13,7 +14,8 @@ import {
   StatTile,
   type DifficultyOption,
 } from "@webdevmario/pack-play/ui";
-import { POKEMON_PACK, toEntities, type Pokemon, type PokemonEntity } from "@/lib/pokemon";
+import { POKEMON_PACK, toEntities, type PokemonEntity } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -51,27 +53,24 @@ function TrainerGuessScreen() {
   // Tracked separately from `score`: a hinted win is worth fewer points but is
   // still a correct answer, so one can't be derived from the other.
   const [correctCount, setCorrectCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const { loading, failed, load } = usePokemonLoader();
   const [hintUsed, setHintUsed] = useState(false);
 
   const spec = DIFFICULTY_CONFIG[difficulty];
 
-  const loadRound = useCallback(async () => {
-    setLoading(true);
+  const loadRound = useCallback(() => {
     setRevealed(false);
     setGuessedCorrectly(null);
     setHintUsed(false);
 
-    const res = await fetch(`/api/pokemon?random=${spec.pool}&artOnly=1&spritesOnly=1`);
-    const data = await res.json();
-    const pool = toEntities((data.pokemon ?? []) as Pokemon[]);
-    setRound(buildSilhouetteRound(POKEMON_PACK, pool, spec));
-    setLoading(false);
-  }, [spec]);
+    void load({ random: String(spec.pool), artOnly: "1", spritesOnly: "1" }, ({ pokemon }) => {
+      const next = buildSilhouetteRound(POKEMON_PACK, toEntities(pokemon), spec);
+      if (!next) throw new Error(`Only ${pokemon.length} Pokémon to make a round from`);
+      setRound(next);
+    });
+  }, [load, spec]);
 
-  useEffect(() => {
-    loadRound();
-  }, [loadRound]);
+  useEffect(loadRound, [loadRound]);
 
   const handleGuess = (pokemon: PokemonEntity) => {
     if (revealed || !round) return;
@@ -142,7 +141,9 @@ function TrainerGuessScreen() {
           </div>
         )}
 
-        {round && !loading && (
+        {failed && <LoadError onRetry={loadRound} />}
+
+        {round && !loading && !failed && (
           <>
             {/* Silhouette / reveal area */}
             <div className="mb-8 flex justify-center">

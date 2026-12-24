@@ -133,6 +133,7 @@ function ZoomPan({ viewportW, viewportH, contentW, contentH, children, resetKey,
 
     if (pointers.current.size === 2) {
       const [a, b] = Array.from(pointers.current.values());
+      if (!a || !b) return;
       pinchStart.current = {
         dist: Math.hypot(a.x - b.x, a.y - b.y),
         k: t.k,
@@ -149,6 +150,7 @@ function ZoomPan({ viewportW, viewportH, contentW, contentH, children, resetKey,
 
     if (pointers.current.size === 2 && pinchStart.current) {
       const [a, b] = Array.from(pointers.current.values());
+      if (!a || !b) return;
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
       movedRef.current = DRAG_SLOP + 1;
       // Raw ratio, uncushioned: resistance near the ends makes a pinch feel

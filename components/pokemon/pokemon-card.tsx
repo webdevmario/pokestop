@@ -1,7 +1,13 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { TYPE_COLORS, getOfficialArtUrl, formatPokemonId, type Pokemon } from "@/lib/pokemon";
+import {
+  FALLBACK_COLORS,
+  TYPE_COLORS,
+  getOfficialArtUrl,
+  formatPokemonId,
+  type Pokemon,
+} from "@/lib/pokemon";
 import { decimetersToFeetAndInches, hectogramsToPounds } from "@/services/unit-conversion.service";
 
 interface Props {
@@ -22,7 +28,7 @@ function PokemonCard({ pokemon, showBack = true }: Props) {
   const [flipped, setFlipped] = useState(false);
 
   const primaryType = pokemon.types[0] || "normal";
-  const typeColor = TYPE_COLORS[primaryType] || TYPE_COLORS.normal;
+  const typeColor = TYPE_COLORS[primaryType] ?? FALLBACK_COLORS;
   const gradient = `linear-gradient(135deg, ${typeColor.bg}33, ${typeColor.bg}66)`;
 
   // Each face gets exactly ONE transform declaration. Splitting translateZ into a

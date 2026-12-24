@@ -378,7 +378,12 @@ export const CrystalSpire: PropComponent = ({ p, seed }) => {
   return (
     <g>
       <Base p={p} rx={30} />
-      {spires(rng, (i) => p.accents[(i + Math.floor(seed)) % p.accents.length], "#ffffff", ink(p, 2.2))}
+      {spires(
+        rng,
+        (i) => p.accents[(i + Math.floor(seed)) % p.accents.length] ?? p.accents[0],
+        "#ffffff",
+        ink(p, 2.2),
+      )}
     </g>
   );
 };

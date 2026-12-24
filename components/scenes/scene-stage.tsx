@@ -93,7 +93,7 @@ function MonNode({
         zIndex: found ? item.z + 50_000 : item.z,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- 150-300 sprites
+      {/* oxlint-disable-next-line nextjs/no-img-element -- 150-300 sprites
           per scene; game sprites are ~1KB each and already the right size, so
           next/image here would add 300 wrappers for no optimization gain. */}
       <img
@@ -142,6 +142,7 @@ function SceneStage({
   composition,
 }: Props) {
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a click on empty ground counts as a miss; the Pokémon themselves are buttons
     <div className="relative select-none" style={{ width, height }} onClick={onMissClick}>
       <Backdrop theme={theme} width={width} height={height} composition={composition} />
 

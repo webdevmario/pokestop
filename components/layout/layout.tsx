@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import MainHeader from "./main-header";
 
 interface Props {

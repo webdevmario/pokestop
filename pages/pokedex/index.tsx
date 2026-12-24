@@ -2,11 +2,13 @@ import { Baby, ChevronLeft, ChevronRight, Sparkles, Star, X } from "lucide-react
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
+import LoadError from "@/components/layout/load-error";
 import PageMeta from "@/components/layout/page-meta";
 import PokemonCard from "@/components/pokemon/pokemon-card";
 import { facetOptions } from "@webdevmario/pack-play";
 import { Button, Card, Modal, PageHeader, Skeleton, StatTile, fieldClasses } from "@webdevmario/pack-play/ui";
 import { POKEMON_PACK, TYPE_COLORS, formatPokemonId, getSpriteUrl, type Pokemon } from "@/lib/pokemon";
+import { usePokemonLoader } from "@/lib/use-pokemon-loader";
 import { decimetersToFeetAndInches, hectogramsToPounds } from "@/services/unit-conversion.service";
 
 const PAGE_SIZE = 48;
@@ -26,27 +28,24 @@ function PokedexScreen() {
   const [genFilter, setGenFilter] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Pokemon | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { loading, failed, load } = usePokemonLoader("loading");
 
-  const fetchPokemon = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    params.set("limit", String(PAGE_SIZE));
-    params.set("offset", String(page * PAGE_SIZE));
-    if (typeFilter) params.set("type", typeFilter);
-    if (genFilter) params.set("generation", genFilter);
-    if (search) params.set("query", search);
+  const loadPage = useCallback(() => {
+    const params: Record<string, string> = {
+      limit: String(PAGE_SIZE),
+      offset: String(page * PAGE_SIZE),
+    };
+    if (typeFilter) params.type = typeFilter;
+    if (genFilter) params.generation = genFilter;
+    if (search) params.query = search;
 
-    const res = await fetch(`/api/pokemon?${params}`);
-    const data = await res.json();
-    setPokemon(data.pokemon);
-    setTotal(data.total);
-    setLoading(false);
-  }, [page, typeFilter, genFilter, search]);
+    void load(params, (data) => {
+      setPokemon(data.pokemon);
+      setTotal(data.total);
+    });
+  }, [load, page, typeFilter, genFilter, search]);
 
-  useEffect(() => {
-    fetchPokemon();
-  }, [fetchPokemon]);
+  useEffect(loadPage, [loadPage]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
@@ -115,6 +114,8 @@ function PokedexScreen() {
               <Skeleton key={i} className="h-[122px] rounded-card" />
             ))}
           </div>
+        ) : failed ? (
+          <LoadError onRetry={loadPage} />
         ) : (
           <>
             {/* Grid */}
