@@ -3,11 +3,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
-import {
-  buildSilhouetteRound,
-  type Round,
-  type Similarity,
-} from "@webdevmario/pack-play";
+import { buildSilhouetteRound, type Round, type Similarity } from "@webdevmario/pack-play";
 import {
   Button,
   Card,
@@ -17,12 +13,7 @@ import {
   StatTile,
   type DifficultyOption,
 } from "@webdevmario/pack-play/ui";
-import {
-  POKEMON_PACK,
-  toEntities,
-  type Pokemon,
-  type PokemonEntity,
-} from "@/lib/pokemon";
+import { POKEMON_PACK, toEntities, type Pokemon, type PokemonEntity } from "@/lib/pokemon";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -44,9 +35,9 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultySpec> = {
   hard: { pool: 260, similarity: "similar" },
 };
 
-const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
-  Object.keys(DIFFICULTY_CONFIG) as Difficulty[]
-).map((value) => ({ value, label: value }));
+const DIFFICULTIES: DifficultyOption<Difficulty>[] = (Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map(
+  (value) => ({ value, label: value }),
+);
 
 function TrainerGuessScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -71,9 +62,7 @@ function TrainerGuessScreen() {
     setGuessedCorrectly(null);
     setHintUsed(false);
 
-    const res = await fetch(
-      `/api/pokemon?random=${spec.pool}&artOnly=1&spritesOnly=1`
-    );
+    const res = await fetch(`/api/pokemon?random=${spec.pool}&artOnly=1&spritesOnly=1`);
     const data = await res.json();
     const pool = toEntities((data.pokemon ?? []) as Pokemon[]);
     setRound(buildSilhouetteRound(POKEMON_PACK, pool, spec));
@@ -105,8 +94,7 @@ function TrainerGuessScreen() {
     }
   };
 
-  const accuracy =
-    totalRounds > 0 ? Math.round((correctCount / totalRounds) * 100) : 0;
+  const accuracy = totalRounds > 0 ? Math.round((correctCount / totalRounds) * 100) : 0;
 
   const resetStats = () => {
     setScore(0);
@@ -124,10 +112,7 @@ function TrainerGuessScreen() {
       />
 
       <main className="mx-auto min-h-screen max-w-3xl px-4 py-8">
-        <PageHeader
-          title="Who's That Pokémon?"
-          subtitle="Guess the Pokémon from its silhouette!"
-        >
+        <PageHeader title="Who's That Pokémon?" subtitle="Guess the Pokémon from its silhouette!">
           <DifficultyPills
             options={DIFFICULTIES}
             value={difficulty}
@@ -176,8 +161,7 @@ function TrainerGuessScreen() {
                   aria-hidden
                   className="absolute inset-0 transition-opacity duration-500"
                   style={{
-                    background:
-                      "linear-gradient(160deg, #eef1f9 0%, #c3c9de 100%)",
+                    background: "linear-gradient(160deg, #eef1f9 0%, #c3c9de 100%)",
                     opacity: revealed ? 0 : 1,
                   }}
                 />
@@ -200,9 +184,7 @@ function TrainerGuessScreen() {
                     }`}
                   >
                     <p className="text-lg font-bold capitalize">
-                      {guessedCorrectly
-                        ? "Correct!"
-                        : `It's ${round.answer.name}!`}
+                      {guessedCorrectly ? "Correct!" : `It's ${round.answer.name}!`}
                     </p>
                   </div>
                 )}

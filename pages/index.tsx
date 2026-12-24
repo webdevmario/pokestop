@@ -32,8 +32,7 @@ function Home() {
             Pokéstop <span className="text-primary">Arcade</span>
           </h1>
           <p className="mx-auto max-w-md text-lg text-text-muted">
-            Explore, play, and test your Pokémon knowledge with mini-games and
-            tools.
+            Explore, play, and test your Pokémon knowledge with mini-games and tools.
           </p>
         </div>
 

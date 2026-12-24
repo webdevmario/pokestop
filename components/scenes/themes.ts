@@ -16,8 +16,7 @@ export const THEMES: Theme[] = [
   {
     id: "forest",
     name: "Viridian Forest",
-    intro:
-      "Sunlight filters through the canopy of Viridian Forest, where shy Pokémon nestle in the ferns.",
+    intro: "Sunlight filters through the canopy of Viridian Forest, where shy Pokémon nestle in the ferns.",
     horizon: 0.26,
     density: 1,
     hueRange: 26,
@@ -53,8 +52,7 @@ export const THEMES: Theme[] = [
   {
     id: "cave",
     name: "Mt. Moon Cave",
-    intro:
-      "Deep inside Mt. Moon, crystal light glitters off damp stone and something stirs in the dark.",
+    intro: "Deep inside Mt. Moon, crystal light glitters off damp stone and something stirs in the dark.",
     horizon: 0.3,
     density: 0.9,
     // Narrow: the palette is keyed to one cold hue, and a wide shift here
@@ -89,8 +87,7 @@ export const THEMES: Theme[] = [
   {
     id: "beach",
     name: "Cerulean Beach",
-    intro:
-      "Warm surf laps the shore at Cerulean Beach, and the dune grass is hiding more than it lets on.",
+    intro: "Warm surf laps the shore at Cerulean Beach, and the dune grass is hiding more than it lets on.",
     horizon: 0.34,
     density: 0.85,
     hueRange: 22,
@@ -125,8 +122,7 @@ export const THEMES: Theme[] = [
   {
     id: "graveyard",
     name: "Lavender Night",
-    intro:
-      "Lanterns flicker over Lavender Night, where the quiet between the stones is never quite empty.",
+    intro: "Lanterns flicker over Lavender Night, where the quiet between the stones is never quite empty.",
     horizon: 0.28,
     density: 1.05,
     hueRange: 14,
@@ -165,8 +161,7 @@ export const THEMES: Theme[] = [
   {
     id: "volcano",
     name: "Volcano Path",
-    intro:
-      "Heat shimmers along Volcano Path, and embers drift past rocks that still glow from within.",
+    intro: "Heat shimmers along Volcano Path, and embers drift past rocks that still glow from within.",
     horizon: 0.3,
     density: 0.85,
     hueRange: 12,

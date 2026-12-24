@@ -40,15 +40,7 @@ interface Transform {
  * Pan is clamped so the plate always covers the viewport — at zoom levels
  * where the plate is smaller than the viewport on an axis, it centres instead.
  */
-function ZoomPan({
-  viewportW,
-  viewportH,
-  contentW,
-  contentH,
-  children,
-  resetKey,
-  animate,
-}: Props) {
+function ZoomPan({ viewportW, viewportH, contentW, contentH, children, resetKey, animate }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState<Transform>({ x: 0, y: 0, k: 1 });
   const [panning, setPanning] = useState(false);
@@ -68,16 +60,12 @@ function ZoomPan({
       const w = contentW * k;
       const h = contentH * k;
 
-      const x = w <= viewportW
-        ? (viewportW - w) / 2
-        : Math.min(0, Math.max(viewportW - w, next.x));
-      const y = h <= viewportH
-        ? (viewportH - h) / 2
-        : Math.min(0, Math.max(viewportH - h, next.y));
+      const x = w <= viewportW ? (viewportW - w) / 2 : Math.min(0, Math.max(viewportW - w, next.x));
+      const y = h <= viewportH ? (viewportH - h) / 2 : Math.min(0, Math.max(viewportH - h, next.y));
 
       return { x, y, k };
     },
-    [contentW, contentH, viewportW, viewportH, maxZoom]
+    [contentW, contentH, viewportW, viewportH, maxZoom],
   );
 
   /**
@@ -93,7 +81,7 @@ function ZoomPan({
         x: (viewportW - contentW * k) / 2,
         y: (viewportH - contentH * k) / 2,
         k,
-      })
+      }),
     );
   }, [resetKey, clamp, viewportW, viewportH, contentW, contentH]);
 
@@ -112,7 +100,7 @@ function ZoomPan({
         return clamp({ x, y, k });
       });
     },
-    [clamp, maxZoom]
+    [clamp, maxZoom],
   );
 
   // Non-passive wheel listener so we can preventDefault the page scroll.
@@ -165,11 +153,7 @@ function ZoomPan({
       movedRef.current = DRAG_SLOP + 1;
       // Raw ratio, uncushioned: resistance near the ends makes a pinch feel
       // like it is fighting back. Clamping alone stops it cleanly.
-      zoomAbout(
-        (a.x + b.x) / 2,
-        (a.y + b.y) / 2,
-        pinchStart.current.k * (dist / pinchStart.current.dist)
-      );
+      zoomAbout((a.x + b.x) / 2, (a.y + b.y) / 2, pinchStart.current.k * (dist / pinchStart.current.dist));
       return;
     }
 

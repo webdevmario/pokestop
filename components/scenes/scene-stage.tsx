@@ -142,17 +142,8 @@ function SceneStage({
   composition,
 }: Props) {
   return (
-    <div
-      className="relative select-none"
-      style={{ width, height }}
-      onClick={onMissClick}
-    >
-      <Backdrop
-        theme={theme}
-        width={width}
-        height={height}
-        composition={composition}
-      />
+    <div className="relative select-none" style={{ width, height }} onClick={onMissClick}>
+      <Backdrop theme={theme} width={width} height={height} composition={composition} />
 
       {items.map((item) =>
         item.kind === "prop" ? (
@@ -165,7 +156,7 @@ function SceneStage({
             animate={animate}
             onClick={() => onMonClick(item)}
           />
-        )
+        ),
       )}
 
       {/* Palette-binding haze, above everything, inert. */}

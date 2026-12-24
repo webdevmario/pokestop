@@ -46,12 +46,7 @@ export const LeafTree: PropComponent = ({ p, seed }) => {
         <path d={`M ${53 + lean} 56 Q ${64 + lean} 48 ${70 + lean} 41`} />
       </g>
       {masses.map((m, i) => (
-        <path
-          key={i}
-          d={lobed(m.cx, m.cy, m.rx, m.ry, m.n, rng)}
-          fill={m.fill}
-          {...ink(p, 2.3)}
-        />
+        <path key={i} d={lobed(m.cx, m.cy, m.rx, m.ry, m.n, rng)} fill={m.fill} {...ink(p, 2.3)} />
       ))}
       <EdgeLeaves p={p} rng={rng} cx={50 + lean} cy={30} rx={34} ry={25} count={7} />
       <Sheen d={`M ${34 + lean} 20 Q ${50 + lean} 10 ${66 + lean} 20`} />
@@ -78,14 +73,7 @@ export const Conifer: PropComponent = ({ p, seed }) => {
       d += ` L ${x0.toFixed(1)} ${(cy + drop - 5 - rng() * 3).toFixed(1)} L ${x1.toFixed(1)} ${(cy + drop).toFixed(1)}`;
     }
     d += ` L 50 ${(cy - 16).toFixed(1)} Z`;
-    paths.push(
-      <path
-        key={t}
-        d={d}
-        fill={t % 2 ? p.foliage[0] : p.foliage[1]}
-        {...ink(p, 2.2)}
-      />
-    );
+    paths.push(<path key={t} d={d} fill={t % 2 ? p.foliage[0] : p.foliage[1]} {...ink(p, 2.2)} />);
   }
   return (
     <g>
@@ -120,12 +108,7 @@ export const PaleTree: PropComponent = ({ p, seed }) => {
         { cx: 68 + lean, cy: 26, rx: 21, ry: 16, fill: p.foliage[2] },
         { cx: 50 + lean, cy: 16, rx: 19, ry: 14, fill: p.foliage[3] },
       ].map((m, i) => (
-        <path
-          key={i}
-          d={lobed(m.cx, m.cy, m.rx, m.ry, 8, rng, 0.26)}
-          fill={m.fill}
-          {...ink(p, 2.1)}
-        />
+        <path key={i} d={lobed(m.cx, m.cy, m.rx, m.ry, 8, rng, 0.26)} fill={m.fill} {...ink(p, 2.1)} />
       ))}
     </g>
   );
@@ -153,7 +136,7 @@ export const BareTree: PropComponent = ({ p, seed }) => {
     len: number,
     w: number,
     depth: number,
-    bowDir: number
+    bowDir: number,
   ) => {
     const x2 = x + Math.cos(angle) * len;
     const y2 = y + Math.sin(angle) * len;
@@ -168,7 +151,7 @@ export const BareTree: PropComponent = ({ p, seed }) => {
         stroke={p.wood[0]}
         strokeWidth={w}
         strokeLinecap="round"
-      />
+      />,
     );
     if (depth === 0) return;
     const spread = 0.5 + rng() * 0.4;
@@ -247,17 +230,8 @@ export const Boulder: PropComponent = ({ p, seed }) => {
       <Base p={p} rx={42} />
       <path d={d} fill={p.stone[1]} {...ink(p, 2.4)} />
       {/* Lit side: the same silhouette, scaled in from the shaded edge. */}
-      <path
-        d={d}
-        fill="#ffffff"
-        opacity={0.15}
-        transform="translate(-4 -5) scale(0.92) translate(4 5)"
-      />
-      <path
-        d={lobed(44, 44, 28, 10, 8, rng, 0.3)}
-        fill={p.foliage[2]}
-        {...ink(p, 1.8)}
-      />
+      <path d={d} fill="#ffffff" opacity={0.15} transform="translate(-4 -5) scale(0.92) translate(4 5)" />
+      <path d={lobed(44, 44, 28, 10, 8, rng, 0.3)} fill={p.foliage[2]} {...ink(p, 1.8)} />
       <g {...mark(p.stone[0], 1.4, 0.55)}>
         <path d={`M ${34 + rng() * 10} 62 L ${44 + rng() * 10} 92`} />
         <path d={`M ${62 + rng() * 8} 58 L ${68 + rng() * 8} 90`} />
@@ -364,7 +338,7 @@ function spires(
   rng: () => number,
   fill: (i: number) => string,
   rim: string,
-  inkProps: ReturnType<typeof ink>
+  inkProps: ReturnType<typeof ink>,
 ) {
   const count = 2 + Math.floor(rng() * 3);
   return Array.from({ length: count }, (_, i) => {
@@ -404,12 +378,7 @@ export const CrystalSpire: PropComponent = ({ p, seed }) => {
   return (
     <g>
       <Base p={p} rx={30} />
-      {spires(
-        rng,
-        (i) => p.accents[(i + Math.floor(seed)) % p.accents.length],
-        "#ffffff",
-        ink(p, 2.2)
-      )}
+      {spires(rng, (i) => p.accents[(i + Math.floor(seed)) % p.accents.length], "#ffffff", ink(p, 2.2))}
     </g>
   );
 };
@@ -437,7 +406,12 @@ export const Mound: PropComponent = ({ p, seed }) => {
         {Array.from({ length: 6 }, (_, i) => {
           const x = 22 + rng() * 56;
           const h = 10 + rng() * 14;
-          return <path key={i} d={`M ${x.toFixed(1)} 84 Q ${(x + 3).toFixed(1)} ${(84 - h * 0.6).toFixed(1)} ${(x + 7).toFixed(1)} ${(84 - h).toFixed(1)}`} />;
+          return (
+            <path
+              key={i}
+              d={`M ${x.toFixed(1)} 84 Q ${(x + 3).toFixed(1)} ${(84 - h * 0.6).toFixed(1)} ${(x + 7).toFixed(1)} ${(84 - h).toFixed(1)}`}
+            />
+          );
         })}
       </g>
     </g>
@@ -474,7 +448,7 @@ export const Fern: PropComponent = ({ p, seed }) => {
             <path
               key={k}
               d={`M ${px.toFixed(1)} ${py.toFixed(1)} l ${(-pl * 0.7).toFixed(1)} ${(-pl * 0.5).toFixed(1)} M ${px.toFixed(1)} ${py.toFixed(1)} l ${(pl * 0.7).toFixed(1)} ${(-pl * 0.5).toFixed(1)}`}
-            />
+            />,
           );
         }
         return (

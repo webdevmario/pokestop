@@ -3,11 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import path from "path";
 import fs from "fs";
 
-import {
-  createPokemonPack,
-  type Pokemon,
-  type PokemonEntity,
-} from "@/lib/pokemon";
+import { createPokemonPack, type Pokemon, type PokemonEntity } from "@/lib/pokemon";
 
 export type { Pokemon };
 
@@ -37,12 +33,7 @@ function loadPack(): Pack<PokemonEntity> {
  * computed from `id`, so sending them would roughly double the payload of a
  * 500-row hide & seek draw to say nothing new.
  */
-function toRow({
-  imageUrl: _imageUrl,
-  artUrl: _artUrl,
-  facets: _facets,
-  ...row
-}: PokemonEntity): Pokemon {
+function toRow({ imageUrl: _imageUrl, artUrl: _artUrl, facets: _facets, ...row }: PokemonEntity): Pokemon {
   return row;
 }
 
@@ -66,7 +57,5 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     return res.status(result.status).json({ error: result.error });
   }
 
-  res
-    .status(200)
-    .json({ pokemon: result.entities.map(toRow), total: result.total });
+  res.status(200).json({ pokemon: result.entities.map(toRow), total: result.total });
 }

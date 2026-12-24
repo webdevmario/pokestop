@@ -33,8 +33,7 @@ function Backdrop({ theme, width, height, composition }: Props) {
     const steps = 14;
     for (let i = 0; i <= steps; i++) {
       const x = (width / steps) * i;
-      const y =
-        horizonY - lift - Math.sin((i / steps) * Math.PI * 2.4 + phase) * amplitude;
+      const y = horizonY - lift - Math.sin((i / steps) * Math.PI * 2.4 + phase) * amplitude;
       pts.push(`${x} ${y}`);
     }
     pts.push(`${width} ${horizonY}`);
@@ -105,25 +104,11 @@ function Backdrop({ theme, width, height, composition }: Props) {
       <path d={ridge(26, 30, uid.length)} fill={p.distant} opacity={0.5} />
       <path d={ridge(16, 10, uid.length + 2)} fill={p.distant} />
 
-      <rect
-        x={0}
-        y={horizonY}
-        width={width}
-        height={groundH}
-        fill={`url(#ground-${uid})`}
-      />
+      <rect x={0} y={horizonY} width={width} height={groundH} fill={`url(#ground-${uid})`} />
 
       {/* Glades: worn, lighter ground where the composer left a hole. */}
       {composition.clearings.map((c, i) => (
-        <ellipse
-          key={i}
-          cx={c.x}
-          cy={c.y}
-          rx={c.r * 1.15}
-          ry={c.r * 0.62}
-          fill={p.path}
-          opacity={0.2}
-        />
+        <ellipse key={i} cx={c.x} cy={c.y} rx={c.r * 1.15} ry={c.r * 0.62} fill={p.path} opacity={0.2} />
       ))}
 
       {/* The trail: a soft edge under a brighter core. */}
@@ -163,13 +148,7 @@ function Backdrop({ theme, width, height, composition }: Props) {
       )}
 
       {/* Haze sits over the ground near the horizon, under every prop. */}
-      <rect
-        x={0}
-        y={horizonY - 8}
-        width={width}
-        height={groundH * 0.55}
-        fill={`url(#haze-${uid})`}
-      />
+      <rect x={0} y={horizonY - 8} width={width} height={groundH * 0.55} fill={`url(#haze-${uid})`} />
     </svg>
   );
 }

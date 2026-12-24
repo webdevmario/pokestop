@@ -5,26 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import PageMeta from "@/components/layout/page-meta";
 import PokemonCard from "@/components/pokemon/pokemon-card";
 import { facetOptions } from "@webdevmario/pack-play";
-import {
-  Button,
-  Card,
-  Modal,
-  PageHeader,
-  Skeleton,
-  StatTile,
-  fieldClasses,
-} from "@webdevmario/pack-play/ui";
-import {
-  POKEMON_PACK,
-  TYPE_COLORS,
-  formatPokemonId,
-  getSpriteUrl,
-  type Pokemon,
-} from "@/lib/pokemon";
-import {
-  decimetersToFeetAndInches,
-  hectogramsToPounds,
-} from "@/services/unit-conversion.service";
+import { Button, Card, Modal, PageHeader, Skeleton, StatTile, fieldClasses } from "@webdevmario/pack-play/ui";
+import { POKEMON_PACK, TYPE_COLORS, formatPokemonId, getSpriteUrl, type Pokemon } from "@/lib/pokemon";
+import { decimetersToFeetAndInches, hectogramsToPounds } from "@/services/unit-conversion.service";
 
 const PAGE_SIZE = 48;
 
@@ -151,12 +134,8 @@ function PokedexScreen() {
                     className="mx-auto"
                     sizes="64px"
                   />
-                  <p className="font-mono text-micro text-text-subtle">
-                    {formatPokemonId(p.id)}
-                  </p>
-                  <p className="truncate text-xs font-semibold capitalize text-text">
-                    {p.name}
-                  </p>
+                  <p className="font-mono text-micro text-text-subtle">{formatPokemonId(p.id)}</p>
+                  <p className="truncate text-xs font-semibold capitalize text-text">{p.name}</p>
                   <div className="mt-1 flex justify-center gap-1">
                     {p.types.map((t) => (
                       <span
@@ -204,11 +183,7 @@ function PokedexScreen() {
           className="w-full max-w-lg"
         >
           {selected && (
-            <Card
-              variant="surface"
-              padding="none"
-              className="max-h-[85vh] w-full overflow-y-auto"
-            >
+            <Card variant="surface" padding="none" className="max-h-[85vh] w-full overflow-y-auto">
               {/* Header art — click/tap the artwork to flip to key stats */}
               <div className="relative h-48 overflow-hidden rounded-t-card">
                 <PokemonCard pokemon={selected} />
@@ -223,12 +198,8 @@ function PokedexScreen() {
               </div>
 
               <div className="p-6">
-                <p className="font-mono text-xs text-text-muted">
-                  {formatPokemonId(selected.id)}
-                </p>
-                <h2 className="mb-3 text-2xl font-bold capitalize text-text">
-                  {selected.name}
-                </h2>
+                <p className="font-mono text-xs text-text-muted">{formatPokemonId(selected.id)}</p>
+                <h2 className="mb-3 text-2xl font-bold capitalize text-text">{selected.name}</h2>
 
                 <div className="mb-4 flex flex-wrap gap-2">
                   {selected.types.map((t) => (
@@ -280,21 +251,13 @@ function PokedexScreen() {
                     boxed
                     size="sm"
                     label="Region"
-                    value={
-                      <span className="capitalize">
-                        {selected.region || "Unknown"}
-                      </span>
-                    }
+                    value={<span className="capitalize">{selected.region || "Unknown"}</span>}
                   />
                   <StatTile
                     boxed
                     size="sm"
                     label="Color"
-                    value={
-                      <span className="capitalize">
-                        {selected.color || "Unknown"}
-                      </span>
-                    }
+                    value={<span className="capitalize">{selected.color || "Unknown"}</span>}
                   />
                 </div>
 
@@ -307,12 +270,7 @@ function PokedexScreen() {
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       {selected.evolution_chain.map((evo, i) => (
                         <div key={evo.id} className="flex items-center gap-2">
-                          {i > 0 && (
-                            <ChevronRight
-                              aria-hidden
-                              className="h-4 w-4 text-text-muted"
-                            />
-                          )}
+                          {i > 0 && <ChevronRight aria-hidden className="h-4 w-4 text-text-muted" />}
                           <div
                             className={`flex flex-col items-center rounded-control p-2 ${
                               evo.id === selected.id
@@ -327,9 +285,7 @@ function PokedexScreen() {
                               height={48}
                               sizes="48px"
                             />
-                            <span className="text-micro capitalize text-text">
-                              {evo.name}
-                            </span>
+                            <span className="text-micro capitalize text-text">{evo.name}</span>
                           </div>
                         </div>
                       ))}

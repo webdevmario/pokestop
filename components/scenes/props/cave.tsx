@@ -68,8 +68,12 @@ export const CaveColumn: PropComponent = ({ p, seed }) => {
       />
       {/* Flowstone ribs down one side. */}
       <g {...mark(p.stone[0], 1.6, 0.5)}>
-        <path d={`M ${(50 - halfTop * 0.5).toFixed(1)} 8 Q ${(50 - halfWaist * 0.6).toFixed(1)} ${waist.toFixed(1)} ${(50 - halfBase * 0.6).toFixed(1)} 92`} />
-        <path d={`M ${(50 + halfTop * 0.4).toFixed(1)} 12 Q ${(50 + halfWaist * 0.5).toFixed(1)} ${waist.toFixed(1)} ${(50 + halfBase * 0.5).toFixed(1)} 90`} />
+        <path
+          d={`M ${(50 - halfTop * 0.5).toFixed(1)} 8 Q ${(50 - halfWaist * 0.6).toFixed(1)} ${waist.toFixed(1)} ${(50 - halfBase * 0.6).toFixed(1)} 92`}
+        />
+        <path
+          d={`M ${(50 + halfTop * 0.4).toFixed(1)} 12 Q ${(50 + halfWaist * 0.5).toFixed(1)} ${waist.toFixed(1)} ${(50 + halfBase * 0.5).toFixed(1)} 90`}
+        />
       </g>
       <Sheen
         d={`M ${(50 + halfTop * 0.7).toFixed(1)} 6 Q ${(50 + halfWaist * 0.9).toFixed(1)} ${waist.toFixed(1)} ${(50 + halfBase * 0.8).toFixed(1)} 94`}
@@ -116,7 +120,10 @@ export const GlowFungus: PropComponent = ({ p, seed }) => {
             {/* Gills, which is also where the glow reads from. */}
             <g {...mark("#ffffff", 1, 0.5)}>
               {[-0.55, -0.2, 0.2, 0.55].map((f, j) => (
-                <path key={j} d={`M ${(x + r * f).toFixed(1)} ${y.toFixed(1)} L ${(x + r * f * 0.6).toFixed(1)} ${(y - r * 0.5).toFixed(1)}`} />
+                <path
+                  key={j}
+                  d={`M ${(x + r * f).toFixed(1)} ${y.toFixed(1)} L ${(x + r * f * 0.6).toFixed(1)} ${(y - r * 0.5).toFixed(1)}`}
+                />
               ))}
             </g>
           </g>

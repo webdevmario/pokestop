@@ -58,7 +58,9 @@ body {
 
 /* Lift-on-hover used by the home tiles and pokedex grid cards */
 .pokemon-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .pokemon-card:hover {
   transform: translateY(-4px);
@@ -103,11 +105,9 @@ body {
   }
 }
 
-
 .animate-found-pop {
   animation: found-pop 420ms ease-out forwards;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .animate-found-pop {

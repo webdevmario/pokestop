@@ -1,9 +1,4 @@
-import {
-  titleCase,
-  type Entity,
-  type FacetDef,
-  type Pack,
-} from "@webdevmario/pack-play";
+import { titleCase, type Entity, type FacetDef, type Pack } from "@webdevmario/pack-play";
 
 /**
  * One Pokemon row as served by /api/pokemon, matching the shape written by
@@ -93,8 +88,7 @@ export function hasOfficialArt(id: number): boolean {
   return !IDS_WITHOUT_OFFICIAL_ART.has(id);
 }
 
-const SPRITE_BASE =
-  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
+const SPRITE_BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
 
 export function getSpriteUrl(id: number): string {
   return `${SPRITE_BASE}/${id}.png`;
@@ -208,9 +202,7 @@ export function toEntities(rows: readonly Pokemon[]): PokemonEntity[] {
  * a fetched page client-side — the modes only ever look at `facets` and the
  * `hasImage`/`hasArt` predicates, never at how many rows there are.
  */
-export function createPokemonPack(
-  rows: readonly Pokemon[]
-): Pack<PokemonEntity> {
+export function createPokemonPack(rows: readonly Pokemon[]): Pack<PokemonEntity> {
   return {
     id: "pokemon",
     label: "Pokémon",

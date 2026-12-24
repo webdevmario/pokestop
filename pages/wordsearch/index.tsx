@@ -1,11 +1,5 @@
 import { RefreshCw } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
 import {
@@ -120,10 +114,10 @@ function WordsearchScreen() {
     const res = await fetch(`/api/pokemon?random=${SAMPLE_SIZE}`);
     const data = await res.json();
 
-    const puzzle = buildWordSearch(
-      wordSearchCandidates(toEntities(data.pokemon as Pokemon[])),
-      { gridSize: GRID_SIZE, wordCount: WORD_COUNT }
-    );
+    const puzzle = buildWordSearch(wordSearchCandidates(toEntities(data.pokemon as Pokemon[])), {
+      gridSize: GRID_SIZE,
+      wordCount: WORD_COUNT,
+    });
 
     setGrid(puzzle.grid);
     setPlacedWords(puzzle.words);
@@ -183,10 +177,7 @@ function WordsearchScreen() {
     const touch = e.touches[0];
     const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
     if (el && el.dataset?.row && el.dataset?.col) {
-      handleCellMouseEnter(
-        parseInt(el.dataset.row),
-        parseInt(el.dataset.col)
-      );
+      handleCellMouseEnter(parseInt(el.dataset.row), parseInt(el.dataset.col));
     }
   };
 
@@ -198,10 +189,7 @@ function WordsearchScreen() {
       />
 
       <main className="mx-auto min-h-screen max-w-4xl px-4 py-8">
-        <PageHeader
-          title="Word Search"
-          subtitle="Find the hidden Pokémon names!"
-        >
+        <PageHeader title="Word Search" subtitle="Find the hidden Pokémon names!">
           <Button
             variant="primary"
             onClick={generatePuzzle}
@@ -211,154 +199,145 @@ function WordsearchScreen() {
           </Button>
         </PageHeader>
 
-      {gameComplete && <WinBanner title="All words found!" />}
+        {gameComplete && <WinBanner title="All words found!" />}
 
-      {loading ? (
-        <div className="flex flex-col items-start justify-center gap-8 lg:flex-row">
-          <Skeleton className="h-[500px] w-[500px] max-w-full rounded-card" />
-          <Skeleton className="h-[320px] w-[200px] rounded-card" />
-        </div>
-      ) : (
-        <div className="flex flex-col lg:flex-row gap-8 items-start justify-center">
-          {/* Grid */}
-          <div
-            className="select-none touch-none"
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-            onTouchEnd={handleMouseUp}
-            onTouchMove={handleTouchMove}
-          >
-            <div className="relative inline-block">
+        {loading ? (
+          <div className="flex flex-col items-start justify-center gap-8 lg:flex-row">
+            <Skeleton className="h-[500px] w-[500px] max-w-full rounded-card" />
+            <Skeleton className="h-[320px] w-[200px] rounded-card" />
+          </div>
+        ) : (
+          <div className="flex flex-col items-start justify-center gap-8 lg:flex-row">
+            {/* Grid */}
             <div
-              ref={gridRef}
-              className="inline-grid gap-0.5 rounded-card border border-border/10 bg-surface-raised p-3"
-              style={
-                {
-                  // Fits the grid to narrow viewports; capped so desktop is
-                  // unchanged. Accounts for page padding and the grid's own.
-                  "--ws-cell": `clamp(17px, calc((100vw - 5rem) / ${GRID_SIZE}), 32px)`,
-                  gridTemplateColumns: `repeat(${GRID_SIZE}, var(--ws-cell))`,
-                } as React.CSSProperties
-              }
+              className="touch-none select-none"
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseUp}
+              onTouchEnd={handleMouseUp}
+              onTouchMove={handleTouchMove}
             >
-              {grid.map((row, ri) =>
-                row.map((cell, ci) => {
-                  const key = `${ri}-${ci}`;
-                  const isFound = foundCells.has(key);
-                  const isSelected = selectedCells.includes(key);
+              <div className="relative inline-block">
+                <div
+                  ref={gridRef}
+                  className="inline-grid gap-0.5 rounded-card border border-border/10 bg-surface-raised p-3"
+                  style={
+                    {
+                      // Fits the grid to narrow viewports; capped so desktop is
+                      // unchanged. Accounts for page padding and the grid's own.
+                      "--ws-cell": `clamp(17px, calc((100vw - 5rem) / ${GRID_SIZE}), 32px)`,
+                      gridTemplateColumns: `repeat(${GRID_SIZE}, var(--ws-cell))`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {grid.map((row, ri) =>
+                    row.map((cell, ci) => {
+                      const key = `${ri}-${ci}`;
+                      const isFound = foundCells.has(key);
+                      const isSelected = selectedCells.includes(key);
 
-                  return (
-                    <div
-                      key={key}
-                      data-row={ri}
-                      data-col={ci}
-                      onMouseDown={() => handleCellMouseDown(ri, ci)}
-                      onMouseEnter={() => handleCellMouseEnter(ri, ci)}
-                      onTouchStart={() => {
-                        handleCellMouseDown(ri, ci);
-                      }}
-                      className={`ws-cell ${isFound ? "found" : ""} ${
-                        isSelected ? "selected" : ""
-                      }`}
-                    >
-                      {cell}
-                    </div>
-                  );
-                })
-              )}
-            </div>
+                      return (
+                        <div
+                          key={key}
+                          data-row={ri}
+                          data-col={ci}
+                          onMouseDown={() => handleCellMouseDown(ri, ci)}
+                          onMouseEnter={() => handleCellMouseEnter(ri, ci)}
+                          onTouchStart={() => {
+                            handleCellMouseDown(ri, ci);
+                          }}
+                          className={`ws-cell ${isFound ? "found" : ""} ${isSelected ? "selected" : ""}`}
+                        >
+                          {cell}
+                        </div>
+                      );
+                    }),
+                  )}
+                </div>
 
-            {/*
+                {/*
               Found-word annotations. One rounded outline per word, rotated to
               the word's direction, so horizontals, verticals and diagonals all
               use the same shape. Sits above the grid and takes no pointer
               events, so dragging still selects normally.
             */}
-            {metrics && (
-              <svg
-                aria-hidden
-                className="pointer-events-none absolute left-0 top-0"
-                width={metrics.width}
-                height={metrics.height}
-              >
-                {placedWords.map((pw, i) => {
-                  if (!pw.found) return null;
+                {metrics && (
+                  <svg
+                    aria-hidden
+                    className="pointer-events-none absolute left-0 top-0"
+                    width={metrics.width}
+                    height={metrics.height}
+                  >
+                    {placedWords.map((pw, i) => {
+                      if (!pw.found) return null;
 
-                  const color = OVERLAY_COLORS[i % OVERLAY_COLORS.length];
-                  const steps = pw.word.length - 1;
-                  const centre = (row: number, col: number) => ({
-                    x: metrics.left + col * metrics.stride + metrics.cell / 2,
-                    y: metrics.top + row * metrics.stride + metrics.cell / 2,
-                  });
+                      const color = OVERLAY_COLORS[i % OVERLAY_COLORS.length];
+                      const steps = pw.word.length - 1;
+                      const centre = (row: number, col: number) => ({
+                        x: metrics.left + col * metrics.stride + metrics.cell / 2,
+                        y: metrics.top + row * metrics.stride + metrics.cell / 2,
+                      });
 
-                  const a = centre(pw.startRow, pw.startCol);
-                  const b = centre(
-                    pw.startRow + pw.direction[0] * steps,
-                    pw.startCol + pw.direction[1] * steps
-                  );
+                      const a = centre(pw.startRow, pw.startCol);
+                      const b = centre(
+                        pw.startRow + pw.direction[0] * steps,
+                        pw.startCol + pw.direction[1] * steps,
+                      );
 
-                  const dx = b.x - a.x;
-                  const dy = b.y - a.y;
-                  const length = Math.hypot(dx, dy);
-                  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-                  const thickness = metrics.cell * 0.86;
+                      const dx = b.x - a.x;
+                      const dy = b.y - a.y;
+                      const length = Math.hypot(dx, dy);
+                      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+                      const thickness = metrics.cell * 0.86;
 
-                  return (
-                    <g
-                      key={pw.word}
-                      transform={`translate(${a.x} ${a.y}) rotate(${angle})`}
-                      style={
-                        reduced
-                          ? undefined
-                          : { animation: "ws-found-in 220ms ease-out both" }
-                      }
-                    >
-                      <rect
-                        x={-thickness / 2}
-                        y={-thickness / 2}
-                        width={length + thickness}
-                        height={thickness}
-                        rx={thickness / 2}
-                        fill={color}
-                        fillOpacity={0.1}
-                        stroke={color}
-                        strokeOpacity={0.55}
-                        strokeWidth={1.5}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-            )}
+                      return (
+                        <g
+                          key={pw.word}
+                          transform={`translate(${a.x} ${a.y}) rotate(${angle})`}
+                          style={reduced ? undefined : { animation: "ws-found-in 220ms ease-out both" }}
+                        >
+                          <rect
+                            x={-thickness / 2}
+                            y={-thickness / 2}
+                            width={length + thickness}
+                            height={thickness}
+                            rx={thickness / 2}
+                            fill={color}
+                            fillOpacity={0.1}
+                            stroke={color}
+                            strokeOpacity={0.55}
+                            strokeWidth={1.5}
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Word bank */}
-          <Card variant="raised" padding="lg" className="min-w-[200px]">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-muted">
-              Word Bank
-            </h3>
-            <ul className="space-y-2">
-              {placedWords.map((pw) => (
-                <li
-                  key={pw.word}
-                  className={`font-mono text-sm font-medium transition-colors ${
-                    pw.found
-                      ? "text-success line-through opacity-60"
-                      : "text-text"
-                  }`}
-                >
-                  {pw.word}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-xs text-text-muted">
-              {placedWords.filter((w) => w.found).length} / {placedWords.length}{" "}
-              found
-            </p>
-          </Card>
-        </div>
-      )}
+            {/* Word bank */}
+            <Card variant="raised" padding="lg" className="min-w-[200px]">
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-muted">
+                Word Bank
+              </h3>
+              <ul className="space-y-2">
+                {placedWords.map((pw) => (
+                  <li
+                    key={pw.word}
+                    className={`font-mono text-sm font-medium transition-colors ${
+                      pw.found ? "text-success line-through opacity-60" : "text-text"
+                    }`}
+                  >
+                    {pw.word}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-text-muted">
+                {placedWords.filter((w) => w.found).length} / {placedWords.length} found
+              </p>
+            </Card>
+          </div>
+        )}
       </main>
     </>
   );

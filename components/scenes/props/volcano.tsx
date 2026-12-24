@@ -34,7 +34,12 @@ export const BasaltColumns: PropComponent = ({ p, seed }) => {
             <g {...mark(p.ink, 1.3, 0.4)}>
               {Array.from({ length: 3 }, (_, k) => {
                 const y = top + cap + ((97 - top - cap) * (k + 1)) / 4;
-                return <path key={k} d={`M ${x.toFixed(1)} ${y.toFixed(1)} L ${(x + w).toFixed(1)} ${y.toFixed(1)}`} />;
+                return (
+                  <path
+                    key={k}
+                    d={`M ${x.toFixed(1)} ${y.toFixed(1)} L ${(x + w).toFixed(1)} ${y.toFixed(1)}`}
+                  />
+                );
               })}
             </g>
           </g>
@@ -96,7 +101,15 @@ export const LavaFlow: PropComponent = ({ p, seed }) => {
         {Array.from({ length: 5 }, (_, i) => (
           <path
             key={i}
-            d={lobed(16 + i * 18 + rng() * 6, 82 + (rng() - 0.5) * 8, 7 + rng() * 5, 4 + rng() * 3, 6, rng, 0.3)}
+            d={lobed(
+              16 + i * 18 + rng() * 6,
+              82 + (rng() - 0.5) * 8,
+              7 + rng() * 5,
+              4 + rng() * 3,
+              6,
+              rng,
+              0.3,
+            )}
           />
         ))}
       </g>

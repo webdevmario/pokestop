@@ -2,11 +2,7 @@ import { Eye, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import PageMeta from "@/components/layout/page-meta";
-import {
-  composeScene,
-  placeMons,
-  type Composition,
-} from "@/components/scenes/composition";
+import { composeScene, placeMons, type Composition } from "@/components/scenes/composition";
 import SceneStage from "@/components/scenes/scene-stage";
 import SeekHud from "@/components/scenes/seek-hud";
 import TargetStrip from "@/components/scenes/target-strip";
@@ -42,9 +38,9 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultySpec> = {
   hard: { targets: 7, population: 330, density: 1.2 },
 };
 
-const DIFFICULTIES: DifficultyOption<Difficulty>[] = (
-  Object.keys(DIFFICULTY_CONFIG) as Difficulty[]
-).map((value) => ({ value, label: value }));
+const DIFFICULTIES: DifficultyOption<Difficulty>[] = (Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map(
+  (value) => ({ value, label: value }),
+);
 
 /**
  * The plate is this many times the viewport, so there's somewhere to pan to.
@@ -111,7 +107,7 @@ function HideAndSeekScreen() {
     () => () => {
       if (missTimeout.current) clearTimeout(missTimeout.current);
     },
-    []
+    [],
   );
 
   const plate = useMemo(
@@ -119,7 +115,7 @@ function HideAndSeekScreen() {
       w: Math.round(viewport.w * PLATE_SCALE),
       h: Math.round(viewport.h * PLATE_SCALE),
     }),
-    [viewport]
+    [viewport],
   );
 
   const cfg = DIFFICULTY_CONFIG[difficulty];
@@ -173,9 +169,7 @@ function HideAndSeekScreen() {
 
     // One baseline-sorted pass over props and Pokemon together is what makes
     // occlusion real; sorting them separately is what broke it before.
-    const merged: SceneItem[] = [...composed.props, ...mons].sort(
-      (a, b) => a.z - b.z
-    );
+    const merged: SceneItem[] = [...composed.props, ...mons].sort((a, b) => a.z - b.z);
 
     setTheme(nextTheme);
     setComposition(composed);
@@ -213,7 +207,7 @@ function HideAndSeekScreen() {
         });
       }
     },
-    [gameWon, foundIds, targets.length, stopTimer]
+    [gameWon, foundIds, targets.length, stopTimer],
   );
 
   const handleMissClick = useCallback(() => {
@@ -234,7 +228,6 @@ function HideAndSeekScreen() {
     setMissMark(null);
   }, [resetTimer]);
 
-
   useEffect(() => {
     if (!missMark) return;
     if (missTimeout.current) clearTimeout(missTimeout.current);
@@ -249,10 +242,7 @@ function HideAndSeekScreen() {
       />
 
       <main className="mx-auto min-h-screen max-w-7xl px-4 py-8">
-        <PageHeader
-          title="Hide & Seek"
-          subtitle="Find the target Pokémon hidden in the scene!"
-        >
+        <PageHeader title="Hide & Seek" subtitle="Find the target Pokémon hidden in the scene!">
           <DifficultyPills
             equalWidth
             options={DIFFICULTIES}
@@ -287,29 +277,19 @@ function HideAndSeekScreen() {
         </PageHeader>
 
         {loading && (
-          <Skeleton
-            className="mx-auto rounded-card"
-            style={{ width: viewport.w, height: viewport.h }}
-          />
+          <Skeleton className="mx-auto rounded-card" style={{ width: viewport.w, height: viewport.h }} />
         )}
 
         {gameStarted && !loading && composition && (
           <>
             <TargetStrip theme={theme} targets={targets} foundIds={foundIds} />
 
-            <SeekHud
-              time={timer.formatted}
-              misses={misses}
-              sceneName={theme.name}
-              onGiveUp={giveUp}
-            />
+            <SeekHud time={timer.formatted} misses={misses} sceneName={theme.name} onGiveUp={giveUp} />
 
             {gameWon && (
               <WinBanner
                 title="Found them all!"
-                detail={`${timer.formatted} with ${misses} miss${
-                  misses !== 1 ? "es" : ""
-                }`}
+                detail={`${timer.formatted} with ${misses} miss${misses !== 1 ? "es" : ""}`}
               />
             )}
 
@@ -359,11 +339,7 @@ function HideAndSeekScreen() {
         )}
 
         {!gameStarted && !loading && (
-          <Card
-            variant="raised"
-            padding="lg"
-            className="text-center text-text-muted"
-          >
+          <Card variant="raised" padding="lg" className="text-center text-text-muted">
             Choose a difficulty and click Start Game!
           </Card>
         )}

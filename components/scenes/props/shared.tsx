@@ -79,9 +79,7 @@ export function Base({
   cy?: number;
   cx?: number;
 }) {
-  return (
-    <ellipse cx={cx} cy={cy} rx={rx} ry={rx * 0.17} fill={p.ink} opacity={0.18} />
-  );
+  return <ellipse cx={cx} cy={cy} rx={rx} ry={rx * 0.17} fill={p.ink} opacity={0.18} />;
 }
 
 /**
@@ -99,7 +97,7 @@ export function lobed(
   ry: number,
   lobes: number,
   rng: () => number,
-  jitter = 0.22
+  jitter = 0.22,
 ): string {
   const pts: [number, number][] = [];
   for (let i = 0; i < lobes; i++) {
@@ -141,7 +139,7 @@ export function faceted(
     ry?: number;
     points?: number;
     jitter?: number;
-  } = {}
+  } = {},
 ): string {
   const pts: string[] = [];
   for (let i = 0; i < points; i++) {
@@ -206,23 +204,8 @@ export function EdgeLeaves({
 }
 
 /** Specular highlight stroke, for the lit edge of a mass or a facet. */
-export function Sheen({
-  d,
-  width = 3,
-  opacity = 0.22,
-}: {
-  d: string;
-  width?: number;
-  opacity?: number;
-}) {
+export function Sheen({ d, width = 3, opacity = 0.22 }: { d: string; width?: number; opacity?: number }) {
   return (
-    <path
-      d={d}
-      fill="none"
-      stroke="#ffffff"
-      strokeWidth={width}
-      opacity={opacity}
-      strokeLinecap="round"
-    />
+    <path d={d} fill="none" stroke="#ffffff" strokeWidth={width} opacity={opacity} strokeLinecap="round" />
   );
 }
