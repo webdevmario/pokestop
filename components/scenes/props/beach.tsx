@@ -176,7 +176,7 @@ export const Starfish: PropComponent = ({ p, seed }) => {
 /** Coral fan: branching arms, bleached at the tips. */
 export const Coral: PropComponent = ({ p, seed }) => {
   const rng = rngFor(seed);
-  const arms: JSX.Element[] = [];
+  const arms: React.JSX.Element[] = [];
   const grow = (x: number, y: number, angle: number, len: number, w: number, depth: number) => {
     const x2 = x + Math.cos(angle) * len;
     const y2 = y + Math.sin(angle) * len;

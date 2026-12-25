@@ -28,7 +28,7 @@ export interface PropProps {
   seed: number;
 }
 
-export type PropComponent = (props: PropProps) => JSX.Element;
+export type PropComponent = (props: PropProps) => React.JSX.Element;
 
 /** Per-instance RNG. Same seed, same prop, every render. */
 export function rngFor(seed: number) {

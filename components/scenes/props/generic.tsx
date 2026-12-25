@@ -58,7 +58,7 @@ export const LeafTree: PropComponent = ({ p, seed }) => {
 export const Conifer: PropComponent = ({ p, seed }) => {
   const rng = rngFor(seed);
   const tiers = 4 + Math.floor(rng() * 2);
-  const paths: JSX.Element[] = [];
+  const paths: React.JSX.Element[] = [];
   for (let t = 0; t < tiers; t++) {
     const f = t / (tiers - 1);
     const cy = 86 - f * 68;
@@ -128,7 +128,7 @@ export const BareTree: PropComponent = ({ p, seed }) => {
    * thick round-capped strokes that cross twice draws a closed ring — the
    * plate was dotted with little black O shapes among the trees.
    */
-  const limbs: JSX.Element[] = [];
+  const limbs: React.JSX.Element[] = [];
   const grow = (
     x: number,
     y: number,
@@ -440,7 +440,7 @@ export const Fern: PropComponent = ({ p, seed }) => {
         const tipY = 22 + spread * 30 + rng() * 8;
         const len = Math.hypot(tipX - 50, tipY - 96);
         const pinnae = 7;
-        const parts: JSX.Element[] = [];
+        const parts: React.JSX.Element[] = [];
         for (let k = 1; k <= pinnae; k++) {
           const f = k / pinnae;
           // Walk the spine with a quadratic so pinnae follow the arch.
