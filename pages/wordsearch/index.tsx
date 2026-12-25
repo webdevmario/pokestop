@@ -263,7 +263,7 @@ function WordsearchScreen() {
                 {metrics && (
                   <svg
                     aria-hidden
-                    className="pointer-events-none absolute left-0 top-0"
+                    className="pointer-events-none absolute top-0 left-0"
                     width={metrics.width}
                     height={metrics.height}
                   >
@@ -317,7 +317,7 @@ function WordsearchScreen() {
 
             {/* Word bank */}
             <Card variant="raised" padding="lg" className="min-w-[200px]">
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-muted">
+              <h3 className="mb-3 text-sm font-semibold tracking-wide text-text-muted uppercase">
                 Word Bank
               </h3>
               <ul className="space-y-2">

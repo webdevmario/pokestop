@@ -173,7 +173,7 @@ function MatchingScreen() {
               // orthographic mirror that reads as a snap, not a card turning.
               <div
                 key={card.uid}
-                className={`h-20 w-20 transition-[opacity,filter] duration-300 [perspective:800px] sm:h-24 sm:w-24 ${
+                className={`h-20 w-20 transition-[opacity,filter] duration-300 perspective-midrange sm:h-24 sm:w-24 ${
                   card.matched ? "opacity-60 saturate-50" : ""
                 }`}
               >
@@ -184,18 +184,18 @@ function MatchingScreen() {
                   aria-label={card.flipped || card.matched ? card.name : "Hidden card"}
                   // transform is written here and nowhere else — the matched state
                   // uses opacity/saturate on the wrapper so nothing competes for it.
-                  className={`relative h-full w-full rounded-control transition-transform duration-300 [transform-style:preserve-3d] [will-change:transform] ${
-                    card.flipped || card.matched ? "[transform:rotateY(180deg)]" : "cursor-pointer"
+                  className={`relative h-full w-full rounded-control transition-transform duration-300 will-change-transform transform-3d ${
+                    card.flipped || card.matched ? "transform-[rotateY(180deg)]" : "cursor-pointer"
                   }`}
                 >
                   {/* Card back (face down) */}
-                  <div className="absolute inset-0 flex items-center justify-center rounded-control border-2 border-primary bg-primary [backface-visibility:hidden] [transform:translateZ(0)]">
+                  <div className="absolute inset-0 flex transform-[translateZ(0)] items-center justify-center rounded-control border-2 border-primary bg-primary backface-hidden">
                     <Image src="/pokeball.png" alt="" width={36} height={36} className="opacity-40" />
                   </div>
                   {/* Card front (face up) */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center rounded-control border border-border/10 bg-surface-raised [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(0)]">
+                  <div className="absolute inset-0 flex transform-[rotateY(180deg)_translateZ(0)] flex-col items-center justify-center rounded-control border border-border/10 bg-surface-raised backface-hidden">
                     <Image src={card.imageUrl} alt={card.name} width={56} height={56} sizes="56px" />
-                    <p className="mt-0.5 text-[9px] capitalize text-text-muted">{card.name}</p>
+                    <p className="mt-0.5 text-[9px] text-text-muted capitalize">{card.name}</p>
                   </div>
                 </button>
               </div>

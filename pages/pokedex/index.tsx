@@ -125,7 +125,7 @@ function PokedexScreen() {
                   key={p.id}
                   type="button"
                   onClick={() => setSelected(p)}
-                  className="pokemon-card rounded-card border border-border/5 bg-surface-raised p-2 text-center transition-colors hover:border-border/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="pokemon-card rounded-card border border-border/5 bg-surface-raised p-2 text-center transition-colors hover:border-border/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid"
                 >
                   <Image
                     src={getSpriteUrl(p.id)}
@@ -136,7 +136,7 @@ function PokedexScreen() {
                     sizes="64px"
                   />
                   <p className="font-mono text-micro text-text-subtle">{formatPokemonId(p.id)}</p>
-                  <p className="truncate text-xs font-semibold capitalize text-text">{p.name}</p>
+                  <p className="truncate text-xs font-semibold text-text capitalize">{p.name}</p>
                   <div className="mt-1 flex justify-center gap-1">
                     {p.types.map((t) => (
                       <span
@@ -192,7 +192,7 @@ function PokedexScreen() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Close"
-                  className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-text-muted transition-colors hover:text-text"
+                  className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-text-muted transition-colors hover:text-text"
                 >
                   <X aria-hidden className="h-4 w-4" />
                 </button>
@@ -200,7 +200,7 @@ function PokedexScreen() {
 
               <div className="p-6">
                 <p className="font-mono text-xs text-text-muted">{formatPokemonId(selected.id)}</p>
-                <h2 className="mb-3 text-2xl font-bold capitalize text-text">{selected.name}</h2>
+                <h2 className="mb-3 text-2xl font-bold text-text capitalize">{selected.name}</h2>
 
                 <div className="mb-4 flex flex-wrap gap-2">
                   {selected.types.map((t) => (
@@ -265,7 +265,7 @@ function PokedexScreen() {
                 {/* Evolution chain */}
                 {selected.evolution_chain.length > 1 && (
                   <div>
-                    <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-muted">
+                    <h3 className="mb-3 text-sm font-semibold tracking-wide text-text-muted uppercase">
                       Evolution Chain
                     </h3>
                     <div className="flex flex-wrap items-center justify-center gap-2">
@@ -286,7 +286,7 @@ function PokedexScreen() {
                               height={48}
                               sizes="48px"
                             />
-                            <span className="text-micro capitalize text-text">{evo.name}</span>
+                            <span className="text-micro text-text capitalize">{evo.name}</span>
                           </div>
                         </div>
                       ))}
