@@ -24,7 +24,7 @@ function Readout({
 }) {
   return (
     <div className="flex flex-col justify-center leading-tight">
-      <span className="text-label uppercase tracking-wide text-text-muted">{label}</span>
+      <span className="text-label tracking-wide text-text-muted uppercase">{label}</span>
       <span
         className={`text-base font-bold ${
           tone === "primary" ? "text-primary" : "text-text"

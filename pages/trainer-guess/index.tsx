@@ -199,7 +199,7 @@ function TrainerGuessScreen() {
                   <p className="inline-flex items-center gap-1.5 text-sm text-text-muted">
                     <Lightbulb aria-hidden className="h-4 w-4 text-warning" />
                     Type:{" "}
-                    <span className="font-semibold capitalize text-text">
+                    <span className="font-semibold text-text capitalize">
                       {round.answer.types.join(" / ")}
                     </span>{" "}
                     (half points)
@@ -229,7 +229,7 @@ function TrainerGuessScreen() {
                     disabled={revealed}
                     className={`capitalize ${
                       revealed && isAnswer
-                        ? "!border-success !bg-success/20 !text-success !opacity-100"
+                        ? "border-success! bg-success/20! text-success! opacity-100!"
                         : revealed
                           ? "opacity-50"
                           : ""

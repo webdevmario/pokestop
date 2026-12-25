@@ -104,7 +104,7 @@ function MonNode({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="h-full w-full select-none object-contain [image-rendering:pixelated]"
+        className="h-full w-full object-contain select-none [image-rendering:pixelated]"
         style={{
           filter: "drop-shadow(0 2px 2px rgb(0 0 0 / 0.35))",
           transform: item.flipX ? "scaleX(-1)" : undefined,
@@ -112,7 +112,7 @@ function MonNode({
       />
       {found && (
         <span
-          className="absolute -right-1 -top-1 flex items-center justify-center rounded-full bg-success text-white"
+          className="absolute -top-1 -right-1 flex items-center justify-center rounded-full bg-success text-white"
           style={{
             width: Math.max(14, size * 0.4),
             height: Math.max(14, size * 0.4),

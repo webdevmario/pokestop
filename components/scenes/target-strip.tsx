@@ -37,13 +37,13 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
       }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 pt-3">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-text">{theme.name}</h2>
-        <span className="font-mono text-sm font-bold tabular-nums text-text-muted">
+        <h2 className="text-sm font-bold tracking-widest text-text uppercase">{theme.name}</h2>
+        <span className="font-mono text-sm font-bold text-text-muted tabular-nums">
           {foundCount}/{targets.length} found
         </span>
       </div>
 
-      <p className="px-4 pb-3 pt-1 text-sm leading-snug text-text-muted">{theme.intro}</p>
+      <p className="px-4 pt-1 pb-3 text-sm leading-snug text-text-muted">{theme.intro}</p>
 
       {/*
         One row, always. `overflow-x-auto` with `shrink-0` children keeps the
@@ -54,7 +54,7 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
         rest, so the first card ends up flush while the last keeps its 16px.
         Matching the scroll padding to the box padding keeps both edges even.
       */}
-      <ul className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
+      <ul className="flex snap-x scroll-px-4 scrollbar-thin gap-2 overflow-x-auto px-4 pb-4">
         {targets.map((t) => {
           const found = foundIds.has(t.id);
           return (
@@ -78,7 +78,7 @@ function TargetStrip({ theme, targets, foundIds }: Props) {
                   style={{ height: 52, width: 52 }}
                 />
                 {found && (
-                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-success text-white shadow">
+                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-success text-white shadow-sm">
                     <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3.5} />
                   </span>
                 )}

@@ -260,7 +260,7 @@ function HideAndSeekScreen() {
                 <Eye aria-hidden className="h-5 w-5" />
               )
             }
-            className="px-8 text-base font-bold tracking-wide shadow-[0_6px_20px_-4px_rgb(var(--color-cta)/0.55)] transition-[transform,filter,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-4px_rgb(var(--color-cta)/0.7)] active:translate-y-0"
+            className="px-8 text-base font-bold tracking-wide shadow-[0_6px_20px_-4px_--alpha(var(--color-cta)/55%)] transition-[translate,filter,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-4px_--alpha(var(--color-cta)/70%)] active:translate-y-0"
           >
             {gameStarted ? "New Scene" : "Start Game"}
           </Button>
