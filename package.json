@@ -17,7 +17,7 @@
     "validate": "npm run typecheck && npm run lint && npm run format:check && npm test"
   },
   "dependencies": {
-    "@webdevmario/pack-play": "github:webdevmario/pack-play#v0.3.0",
+    "@webdevmario/pack-play": "github:webdevmario/pack-play#v0.2.0",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
