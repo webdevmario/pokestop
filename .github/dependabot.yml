@@ -13,6 +13,8 @@ updates:
       # Follows the Node version in .nvmrc, not the newest one
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Our own package, updated by hand. The 14-day wait made Dependabot propose going back a version
+      - dependency-name: "@webdevmario/pack-play"
     groups:
       small-updates:
         update-types: [minor, patch]
